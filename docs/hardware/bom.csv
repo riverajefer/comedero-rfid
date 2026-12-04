@@ -1,0 +1,55 @@
+componente,categoria,cantidad,precio_unit_usd_aprox,nota
+ESP32-DevKitC V4 (WROOM-32E),Electrónica,1,6,Controlador principal
+Lector RDM6300 125 kHz + antena del kit,Electrónica,1,3,Va en el borde delantero
+Chapita EM4100 de collar (Ø25–30 mm),Electrónica,2,0.5,Una de repuesto
+Celda de carga 1 kg (barra) + HX711,Electrónica,1,3,Báscula del plato
+Sensor ToF VL53L0X,Electrónica,2,3,Presencia (en la torre) y nivel de la tolva
+RTC DS3231,Electrónica,1,2,Opcional: horario sin Wi-Fi
+Fuente 12 V / 3 A,Electrónica,1,9,Con certificación
+"Jack DC de panel 5,5 × 2,1 mm",Electrónica,1,0.5,
+"Convertidor buck 12→5 V, ≥3 A (MP1584EN o LM2596)",Electrónica,1,2,
+Fusible PTC 2 A,Electrónica,1,0.2,Protección de entrada
+Diodo Schottky 1N5822,Electrónica,1,0.2,Protección de polaridad
+Bobina 10 µH,Electrónica,1,0.3,Filtro LC del lector
+LED WS2812B,Electrónica,3,0.3,Estado
+74AHCT125,Electrónica,1,0.5,Adapta la señal del LED a 5 V
+Zumbador 5 V,Electrónica,1,0.3,
+Transistor 2N2222,Electrónica,1,0.1,Para el zumbador
+Pulsador de panel 12 mm,Electrónica,2,0.8,Ración manual y tara / alta de chapita
+Final de carrera KW12 con rodillo,Electrónica,2,0.5,Tapa abierta / cerrada
+Reed switch + imán,Electrónica,1,0.8,Tapa de la tolva abierta
+Placa perforada 7 × 9 cm (o PCB a medida),Electrónica,1,1,
+Conectores JST-XH,Electrónica,lote,3,Precio del lote
+Condensadores,Electrónica,lote,2,"470 µF/25 V, 100 µF/25 V, 470 µF/10 V, 220 µF/10 V, 100 nF ×10"
+Resistencias,Electrónica,lote,1.5,"330 Ω, 1k, 4,7k ×2, 10k ×7, 20k"
+"Cable 22 y 20 AWG, termoencogible, Dupont",Electrónica,lote,4,20 AWG para el riel de 12 V
+"Motor NEMA 17, 42 × 42 × 40 mm, 1,5 A, eje D 5 mm",Motores,1,9,Mueve el sinfín
+Driver TMC2209,Motores,1,4,"stealthChop, silencioso"
+Motor 28BYJ-48 5 V,Motores,1,2.5,Mueve la tapa
+Driver ULN2003 (placa),Motores,1,1,Suele venir con el 28BYJ-48
+"Base, 2 mitades (P01–P02)",Impresa PETG,1,,240 × 300 × 50 mm
+Plataforma del plato (P03),Impresa PETG,1,,Ø156 × 5 mm
+Marco en U (P04),Impresa PETG,1,,182 × 85 × 160 mm
+Soporte de antena y del ToF (P05),Impresa PETG,1,,60 × 40 × 8 y 25 × 25 × 6 mm
+Tapa corrediza con cremallera y leva (P06),Impresa PETG,1,,150 × 160 × 3 mm
+Guía de la tapa (P07),Impresa PETG,2,,300 mm de largo
+Soporte del 28BYJ-48 y carcasa del piñón (P07),Impresa PETG,1,,50 × 40 × 30 y 40 × 44 × 18 mm
+"Piñón de 32 dientes, módulo 1",Impresa PETG,1,,Ø32 × 6 mm
+"Torre, 2 mitades (P08)",Impresa PETG,1,,180 × 350 × 150 mm
+Tolva de 2 L (P09),Impresa PETG,1,,"160 × 140 → 50 × 40, alto 145 mm"
+Tapa de la tolva (P10),Impresa PETG,1,,176 × 146 × 6 mm
+Tubo del sinfín (P11),Impresa PETG,1,,Ø40 × 98 mm
+Sinfín (P12),Impresa PETG,1,,"Ø33 × 94 mm, paso 25"
+Soporte del NEMA 17 (P13),Impresa PETG,1,,56 × 50 × 4 mm + escuadra
+Rampa de caída (P14),Impresa PETG,1,,36 × 26 × 96 mm
+Borde delantero de la tapa,Impresa TPU,1,,"150 × 8 × 6 mm, TPU 95A"
+Plato de cerámica Ø144 × 50 mm,Comprado aparte,1,8,
+Collar con cierre de seguridad,Comprado aparte,1,5,
+Insertos térmicos M3,Comprado aparte,40,0.05,
+"Tornillos M3 × 8, 10, 12 y 20 + tuercas M3",Comprado aparte,lote,4,Surtido; precio del lote
+Prisionero M3 × 4,Comprado aparte,2,0.2,Piñón y sinfín
+Tornillos M4 o M5 para la celda,Comprado aparte,2,0.2,Según tu modelo de celda
+Imanes de neodimio 6 × 3 mm,Comprado aparte,5,0.2,
+Patas de goma antideslizantes,Comprado aparte,4,0.25,
+Filamento PETG 1 kg,Comprado aparte,1,18,Cubre todas las piezas impresas en PETG (~650 g)
+Filamento TPU 95A,Comprado aparte,1,15,"Carrete de 0,5 kg; se usan ~20 g"

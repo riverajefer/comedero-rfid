@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comedero RFID gato</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: hoja de taller, precisa y tranquila
+   IDEA: lámina de levantamiento: el aparato es el terreno, el panel es la leyenda
+   PICTURE: modelo 3D despiezable a todo el ancho, con leyenda clicable
+   COLOUR/TYPE: Overpass; mar #bfe3ee, tierra #fbfbf2, cobre #a8551b, tinta #13242e, magenta = selección
+   LAYOUT: visor a sangre + leyenda; luego planos, esquemático y tabla de pines */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e4edf0);--sea:light-dark(#bfe3ee,#11303d);--cu:light-dark(#a8551b,#e39255);--mg:#d6127e;--mut:light-dark(#4a616c,#9db3bc);--line:light-dark(#c8d2ce,#28485a);--card:light-dark(#fbfbf2f0,#0d1c24ee)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.05;text-wrap:balance;margin:0 0 .4em}h1{font-size:clamp(28px,4vw,40px);font-weight:800}h2{font-size:clamp(24px,3vw,32px);font-weight:800}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.scroll{overflow-x:auto}html{scroll-padding-top:72px}button{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{padding:18px max(5vw,16px) 10px;display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;justify-content:space-between}
+.top p{margin:0;color:var(--mut);max-width:62ch}
+nav.scroll{display:flex;gap:6px;padding:0 max(5vw,16px) 12px;white-space:nowrap}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:8px 12px;border:1px solid var(--line);border-radius:99px;font-size:14px}
+nav a:hover{border-color:var(--cu)}
+</style>
+<header class="top"><h1>Comedero RFID para gato · ESP32</h1>
+<p>Marco abierto con lector RFID de 125 kHz (RDM6300) y chapita de collar, tapa corrediza, sinfín con NEMA 17 y báscula bajo el plato. Medidas en mm; es una propuesta v1 para imprimir en PETG.</p></header>
+<nav class="scroll"><a href="#modelo">Modelo 3D</a><a href="#planos">Planos</a><a href="#esquema">Esquemático</a><a href="#pines">Pines ESP32</a><a href="#notas">Notas de diseño</a></nav>
+
+<style>
+#modelo{position:relative;background:var(--sea);display:grid;grid-template-columns:minmax(0,1fr)}
+#v3d{position:relative;height:min(72vh,720px);min-height:420px;cursor:grab}
+#v3d canvas{display:block;width:100%;height:100%}
+#lbls{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;transform:translate(-50%,-100%);background:var(--card);border:1px solid var(--line);padding:2px 8px;border-radius:6px;font-size:13px;white-space:nowrap}
+.lb.on{border-color:var(--mg);color:var(--mg);font-weight:600}
+.legend{background:var(--card);padding:16px;display:grid;gap:12px;align-content:start}
+.legend h3{margin:0;font-size:16px}
+.ctrls{display:flex;flex-wrap:wrap;gap:6px}
+.ctrls button,.ctrls label{min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:14px}
+.ctrls button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--mg);outline-offset:2px}
+.exp{display:flex;align-items:center;gap:10px;font-size:14px}.exp input{flex:1;accent-color:var(--cu);min-height:32px}
+#parts{list-style:none;margin:0;padding:0;display:grid;gap:2px;max-height:300px;overflow:auto}
+#parts button{width:100%;text-align:left;background:transparent;border:0;border-left:3px solid transparent;padding:6px 8px;color:var(--ink);cursor:pointer;display:grid;grid-template-columns:14px 1fr;gap:8px;align-items:start;font-size:14px;line-height:1.3}
+#parts button[aria-current=true]{border-left-color:var(--mg);background:light-dark(#d6127e14,#d6127e2a)}
+#parts i{width:12px;height:12px;border-radius:3px;margin-top:2px}
+#parts small{display:block;color:var(--mut);font-size:13px}
+.hint{font-size:13px;color:var(--mut);margin:0}
+#fallback{display:none;padding:40px;text-align:center}
+@media(min-width:900px){#modelo{grid-template-columns:minmax(0,1fr) 330px}#v3d{height:min(78vh,760px)}.legend{border-left:1px solid var(--line)}#parts{max-height:none}}
+</style>
+<section id="modelo" aria-label="Modelo 3D">
+ <div id="v3d"><div id="lbls"></div><p id="fallback">No se pudo iniciar WebGL en este navegador. Los planos de abajo tienen todas las medidas.</p></div>
+ <aside class="legend">
+  <h3>Leyenda del modelo</h3>
+  <div class="ctrls" role="group" aria-label="Vista">
+   <button data-v="iso">Isométrica</button><button data-v="front">Frente</button><button data-v="side">Lado</button><button data-v="top">Arriba</button>
+  </div>
+  <div class="exp"><label for="ex">Despiece</label><input id="ex" type="range" min="0" max="100" value="0"></div>
+  <div class="ctrls">
+   <button id="bX" aria-pressed="true">Carcasa translúcida</button>
+   <button id="bLid" aria-pressed="false">Abrir tapa</button>
+   <button id="bAug" aria-pressed="false">Girar sinfín</button>
+   <button id="bLbl" aria-pressed="false">Todas las etiquetas</button>
+  </div>
+  <ul id="parts"></ul>
+  <p class="hint">Arrastra para girar, rueda para acercar. Toca una pieza en el modelo o en la lista para resaltarla.</p>
+ </aside>
+</section>
+
+<style>
+.plan{background:var(--bg)}
+.fig{position:relative;border:1px solid var(--line);border-radius:10px;background:light-dark(#fff,#0f2430);margin-top:14px}
+.fig svg{display:block;width:100%;height:auto}
+svg text{font-family:Overpass,sans-serif;fill:var(--ink)}
+.o{fill:none;stroke:var(--ink);stroke-width:1.6}.h{fill:none;stroke:var(--mut);stroke-width:1;stroke-dasharray:5 4}
+.cu{fill:none;stroke:var(--cu);stroke-width:2;stroke-dasharray:6 3}.dm{stroke:var(--mg);stroke-width:1;fill:none}.dt{fill:var(--mg)!important;font-size:12px}
+.vt{font-size:14px;font-weight:800}.sm{font-size:11px;fill:var(--mut)!important}
+.lede{max-width:70ch;color:var(--mut);margin:0}
+</style>
+<section id="planos" class="band plan"><div class="wrap">
+ <h2>Planos: 240 × 310 × 408 mm en total</h2>
+ <p class="lede">Tres vistas ortogonales. Línea continua = contorno exterior; discontinua gris = piezas internas; discontinua cobre = antena RFID. Cotas en magenta.</p>
+ <div class="fig scroll"><svg id="plan" viewBox="0 0 1200 560" style="min-width:820px" role="img" aria-label="Vistas frontal, lateral y superior con cotas"></svg></div>
+</div></section>
+
+<style>
+#esquema{background:light-dark(#eef6f8,#0b1820)}
+.sch rect.c{fill:light-dark(#fff,#0f2430);stroke:var(--ink);stroke-width:1.4}
+.sch .pn{font-size:11px}.sch .tt{font-size:13px;font-weight:800}.sch .st{font-size:11px;fill:var(--mut)!important}
+.sch .nl{fill:light-dark(#fbeef5,#3a1027);stroke:var(--mg);stroke-width:1}.sch .nt{font-size:10.5px;fill:var(--mg)!important;font-weight:600}
+.sch .w{stroke:var(--ink);stroke-width:1.2}
+.sch .pw{fill:light-dark(#fff4ea,#2d1a0c);stroke:var(--cu)}
+</style>
+<section id="esquema" class="band"><div class="wrap">
+ <h2>Esquemático por etiquetas de red</h2>
+ <p class="lede">Cada pin termina en una etiqueta; las etiquetas con el mismo nombre están unidas. Tres rieles: +12 V para el motor, +5 V conmutado para lógica y el motor de la tapa, y +5V_RF filtrado con LC solo para el lector RFID, porque el rizado del buck acorta su alcance.</p>
+ <div class="fig scroll"><svg id="sch" class="sch" viewBox="0 0 1200 1000" style="min-width:900px" role="img" aria-label="Esquemático de conexiones del comedero"></svg></div>
+</div></section>
+
+<style>
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:800;font-size:14px}td:first-child{white-space:nowrap;font-weight:600}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<section id="pines" class="band"><div class="wrap">
+ <h2>Mapa de pines del ESP32‑DevKitC</h2>
+ <p class="lede">La tapa usa 4 salidas y 2 entradas, así que entran GPIO5, 14 y 15 con las precauciones de la tabla y se quita el monitor de 12 V. Quedan GPIO2 y GPIO12, ambos de arranque: úsalos solo como salidas.</p>
+ <div class="scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>GPIO</th><th>Red</th><th>Conecta a</th><th>Nota</th></tr></thead><tbody id="pt"></tbody></table></div>
+</div></section>
+
+<style>
+#notas{background:var(--sea)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:14px}
+.cols div{background:var(--card);border-radius:10px;padding:16px}
+.cols h3{margin:0 0 6px;font-size:17px}.cols p{margin:0;font-size:15px}
+footer{padding:20px max(5vw,16px);font-size:13px;color:var(--mut)}
+</style>
+<section id="notas" class="band"><div class="wrap">
+ <h2>Decisiones que condicionan el diseño</h2>
+ <div class="cols">
+  <div><h3>125 kHz con chapita de collar</h3><p>El gato llevará una chapita EM4100 en un collar con cierre de seguridad. El RDM6300 cuesta unos 3 USD, pero lee solo a 3–5 cm y no lee microchips implantados. Si algún día hace falta, se cambia por un WL‑134 de 134,2 kHz.</p></div>
+  <div><h3>Antena en el borde delantero</h3><p>Con la cabeza en el plato, la chapita cuelga a 2–4 cm del borde delantero del marco. Ahí va la bobina, vertical y sin tocar la plataforma de la báscula. El marco en U, abierto por arriba, obliga a comer de frente para que el collar pase sobre la antena. Nada metálico a menos de 3 cm de la bobina; por eso el plato es de cerámica.</p></div>
+  <div><h3>Tapa corrediza hacia atrás</h3><p>Una placa de 150 × 160 mm desliza en guías 3–5 mm sobre el plato y entra en la torre por una ranura de su pared delantera. Al abrir se aleja del gato. Al cerrar, el 28BYJ‑48 empuja con menos de 2 N y vuelve a abrir si el ToF detecta al gato.</p></div>
+  <div><h3>Silencio y ruido eléctrico</h3><p>TMC2209 en stealthChop para que el motor no asuste al gato. El firmware deberá detener los dos motores mientras lee RFID; la antena queda a más de 10 cm del NEMA 17.</p></div>
+ </div>
+</div></section>
+<footer>Medidas de diseño, no de un prototipo construido. Verifica la holgura de tu cama de impresión (se asume 220 × 220 mm; base y torre se imprimen en dos mitades).</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+/* ---------- datos ---------- */
+const PARTS=[
+ {id:'base',n:'Base / bandeja electrónica',d:'P01–P02 · 240×300×50, en 2 mitades',c:'#e6e9e1',ex:[0,-90,0]},
+ {id:'elec',n:'Electrónica',d:'ESP32, TMC2209, ULN2003, buck 5 V, HX711',c:'#2f6b4f',ex:[-260,-40,-60]},
+ {id:'celda',n:'Celda de carga + plataforma',d:'Barra 1 kg + P03 Ø156',c:'#b9c2c6',ex:[0,-20,0]},
+ {id:'plato',n:'Plato de cerámica',d:'Ø 144 × 50, no metálico',c:'#eaf4f7',ex:[0,120,70]},
+ {id:'tapa',n:'Tapa corrediza',d:'P06 · 150×160×3, cremallera m1, borde TPU',c:'#d4dbd6',ex:[0,60,90]},
+ {id:'servos',n:'Motor 28BYJ‑48 + guías',d:'P07 · ULN2003, carcasa, finales de carrera',c:'#2c5d8f',ex:[0,-10,-60]},
+ {id:'tunel',n:'Marco en U',d:'P04 · paredes de 85, borde con antena',c:'#e6e9e1',ex:[0,120,130]},
+ {id:'rfid',n:'Antena RFID + ToF presencia',d:'RDM6300 en el borde · VL53L0X #1 en la torre',c:'#a8551b',ex:[0,150,220]},
+ {id:'torre',n:'Torre trasera',d:'P08 · 180×350×150, en 2 mitades',c:'#e6e9e1',ex:[320,0,-40]},
+ {id:'tolva',n:'Tolva 2 L',d:'P09 · embudo 160→50 mm',c:'#cfe7ee',ex:[0,170,-60]},
+ {id:'tapaT',n:'Tapa de tolva + ToF nivel',d:'P10 · imanes 6×3 · VL53L0X #2',c:'#e6e9e1',ex:[0,280,-60]},
+ {id:'sinfin',n:'Sinfín y tubo',d:'P11–P12 · Ø34, paso 25',c:'#f0c27a',ex:[0,60,-10]},
+ {id:'motor',n:'NEMA 17 42×40',d:'P13 soporte · eje D 5 mm',c:'#3a4248',ex:[0,60,-120]},
+ {id:'rampa',n:'Rampa de caída',d:'P14 · 36×26, ~70°',c:'#d4dbd6',ex:[0,80,60]}
+];
+const PINS=[
+ ['GPIO16','RF_RX','RDM6300 TX','UART2 9600 8N1; divisor 10k/20k (TX de 5 V)'],
+ ['GPIO26','STEP','TMC2209 STEP',''],['GPIO25','DIR','TMC2209 DIR',''],['GPIO27','EN','TMC2209 EN','Activo en bajo; pull‑up 10k para motor apagado al arrancar'],
+ ['GPIO13','LID_IN1','ULN2003 IN1','Bobinas del 28BYJ‑48; apagarlas al terminar cada movimiento'],['GPIO17','LID_IN2','ULN2003 IN2','Libre porque no hace falta TX al lector'],['GPIO14','LID_IN3','ULN2003 IN3','Saca PWM al arrancar: el motor puede vibrar un instante, sin efecto'],['GPIO15','LID_IN4','ULN2003 IN4','Pin de arranque; en bajo solo silencia el log de arranque'],
+ ['GPIO32','HX_DT','HX711 DOUT',''],['GPIO33','HX_SCK','HX711 PD_SCK',''],
+ ['GPIO21','SDA','VL53L0X ×2, DS3231','Pull‑up 4,7k a 3V3'],['GPIO22','SCL','VL53L0X ×2, DS3231','Pull‑up 4,7k a 3V3'],
+ ['GPIO18','XSHUT1','VL53L0X torre (presencia)','Para reasignar dirección I²C al iniciar'],['GPIO19','XSHUT2','VL53L0X tolva',''],
+ ['GPIO23','LED_DIN','WS2812B ×3','Vía 74AHCT125 a 5 V + 330 Ω'],['GPIO4','BUZ','Zumbador vía 2N2222','Base con 1k'],
+ ['GPIO34','BTN_FEED','Botón ración manual','Solo entrada: pull‑up 10k externo'],['GPIO35','BTN_SET','Botón tara / alta de tag','Solo entrada: pull‑up 10k externo'],
+ ['GPIO39','LID_REED','Reed tapa de tolva','Solo entrada: pull‑up 10k externo'],['GPIO36','LID_CLOSED','Final de carrera tapa cerrada','Solo entrada: pull‑up 10k externo'],['GPIO5','LID_OPEN','Final de carrera tapa abierta','Pull‑up 10k; queda en alto al arrancar, como pide el pin']
+];
+document.getElementById('pt').innerHTML=PINS.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('');
+
+/* ---------- planos (SVG generado) ---------- */
+const plan=document.getElementById('plan');let s='';
+const F=(ox,oy)=>({x:v=>ox+v,y:v=>oy-v});
+function rect(T,x0,y0,x1,y1,c){s+=`<rect class="${c}" x="${T.x(Math.min(x0,x1))}" y="${T.y(Math.max(y0,y1))}" width="${Math.abs(x1-x0)}" height="${Math.abs(y1-y0)}"/>`}
+function line(T,x0,y0,x1,y1,c){s+=`<line class="${c}" x1="${T.x(x0)}" y1="${T.y(y0)}" x2="${T.x(x1)}" y2="${T.y(y1)}"/>`}
+function poly(T,pts,c){s+=`<polygon class="${c}" points="${pts.map(p=>T.x(p[0])+','+T.y(p[1])).join(' ')}"/>`}
+function txt(T,x,y,t,c,a){s+=`<text class="${c||''}" x="${T.x(x)}" y="${T.y(y)}" text-anchor="${a||'middle'}">${t}</text>`}
+function dimH(T,x0,x1,y,t){line(T,x0,y,x1,y,'dm');line(T,x0,y-4,x0,y+4,'dm');line(T,x1,y-4,x1,y+4,'dm');txt(T,(x0+x1)/2,y+5,t,'dt')}
+function dimV(T,y0,y1,x,t){line(T,x,y0,x,y1,'dm');line(T,x-4,y0,x+4,y0,'dm');line(T,x-4,y1,x+4,y1,'dm');s+=`<text class="dt" transform="translate(${T.x(x)-6},${T.y((y0+y1)/2)}) rotate(-90)" text-anchor="middle">${t}</text>`}
+/* vista frontal: X, Y */
+let T=F(200,500);
+rect(T,-120,0,120,50,'o');rect(T,-90,135,90,400,'o');rect(T,-88,400,88,408,'o');rect(T,-91,50,-81,135,'o');rect(T,81,50,91,135,'o');rect(T,-81,50,81,95,'o');
+
+poly(T,[[-80,395],[80,395],[25,250],[-25,250]],'h');rect(T,-72,55,72,105,'h');line(T,-74,112,74,112,'h');rect(T,-22.5,60,22.5,90,'cu');
+s+=`<circle class="h" cx="${T.x(0)}" cy="${T.y(230)}" r="20"/>`;
+dimH(T,-120,120,-24,'240');dimH(T,-81,81,150,'162 entre paredes');dimV(T,0,408,-140,'408');dimV(T,50,135,105,'85');dimV(T,0,135,135,'135');
+txt(T,0,440,'FRENTE','vt');txt(T,28,94,'antena','sm','start');txt(T,0,320,'tolva 2 L','sm');txt(T,0,80,'plato Ø144','sm');
+/* vista lateral: Z, Y (frente a la derecha) */
+T=F(590,500);
+rect(T,-150,0,150,50,'o');rect(T,-150,50,0,400,'o');rect(T,-150,400,0,408,'o');
+s+=`<path class="o" d="M${T.x(0)} ${T.y(135)}H${T.x(150)}V${T.y(95)}H${T.x(160)}V${T.y(50)}H${T.x(150)}"/>`;
+poly(T,[[-145,395],[-5,395],[-45,250],[-95,250]],'h');rect(T,-108,210,-10,250,'h');rect(T,-150,209,-108,251,'h');
+line(T,-25,210,8,120,'h');line(T,-35,206,-2,118,'h');rect(T,3,55,147,105,'h');rect(T,35,32,115,45,'h');line(T,0,111,150,111,'h');line(T,-150,111,0,111,'h');
+line(T,152,60,152,90,'cu');rect(T,-140,6,-40,14,'h');rect(T,-14,66,14,94,'h');
+txt(T,-129,262,'motor','sm');txt(T,-59,256,'sinfín','sm');txt(T,75,30,'celda 1 kg','sm');txt(T,-90,18,'PCB','sm');txt(T,-30,58,'28BYJ','sm');txt(T,20,150,'rampa','sm','start');
+dimH(T,-150,150,-24,'300');dimH(T,-150,0,430,'150');dimH(T,0,160,150,'marco 160');dimV(T,0,50,170,'50');dimV(T,0,400,-170,'400');
+txt(T,0,460,'LADO (corte por eje)','vt');
+/* vista superior: X, Z (frente abajo) */
+T=F(980,330);
+const Z=v=>-v; // frente hacia abajo
+rect(T,-120,Z(-150),120,Z(150),'o');rect(T,-90,Z(-150),90,Z(0),'o');rect(T,-91,Z(0),-81,Z(150),'o');rect(T,81,Z(0),91,Z(150),'o');rect(T,-91,Z(150),91,Z(160),'o');
+s+=`<circle class="h" cx="${T.x(0)}" cy="${T.y(Z(75))}" r="72"/>`;rect(T,-22.5,Z(154),22.5,Z(151),'cu');
+rect(T,-80,Z(-145),80,Z(-5),'h');rect(T,-21,Z(-150),21,Z(-108),'h');
+dimH(T,-120,120,Z(-150)+16,'240');dimV(T,Z(150),Z(-150),-140,'300');dimH(T,-90,90,Z(-150)+34,'torre 180');dimH(T,-91,91,Z(160)-16,'182');
+txt(T,0,Z(-150)+60,'ARRIBA','vt');txt(T,0,Z(75)-4,'plato','sm');txt(T,0,Z(-75),'tolva 160×140','sm');
+plan.innerHTML=s;
+
+/* ---------- esquemático ---------- */
+const sch=document.getElementById('sch');let q='';const RH=20;
+function chip(x,y,w,title,sub,L,R,cls){const n=Math.max(L.length,R.length),h=42+n*RH;
+ q+=`<rect class="c ${cls||''}" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/><text class="tt" x="${x+w/2}" y="${y+18}" text-anchor="middle">${title}</text><text class="st" x="${x+w/2}" y="${y+32}" text-anchor="middle">${sub}</text>`;
+ L.forEach((p,i)=>{const yy=y+52+i*RH;q+=`<line class="w" x1="${x-26}" y1="${yy}" x2="${x}" y2="${yy}"/><text class="pn" x="${x+6}" y="${yy+4}">${p[0]}</text>`;if(p[1])net(x-26,yy,p[1],'L')});
+ R.forEach((p,i)=>{const yy=y+52+i*RH;q+=`<line class="w" x1="${x+w}" y1="${yy}" x2="${x+w+26}" y2="${yy}"/><text class="pn" x="${x+w-6}" y="${yy+4}" text-anchor="end">${p[0]}</text>`;if(p[1])net(x+w+26,yy,p[1],'R')});}
+function net(x,y,t,side){const w=t.length*6.4+14;const x0=side==='L'?x-w:x;
+ q+=`<path class="nl" d="${side==='L'?`M${x} ${y}l-7 -8h${-(w-7)}v16h${w-7}z`:`M${x} ${y}l7 -8h${w-7}v16h${-(w-7)}z`}"/><text class="nt" x="${x0+w/2+(side==='L'?-3:3)}" y="${y+4}" text-anchor="middle">${t}</text>`}
+function note(x,y,w,title,lines){const h=30+lines.length*17;q+=`<rect class="c pw" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/><text class="tt" x="${x+12}" y="${y+20}">${title}</text>`;lines.forEach((l,i)=>q+=`<text class="pn" x="${x+12}" y="${y+40+i*17}">${l}</text>`)}
+chip(130,20,190,'J1 · F1 · D1 · C1','Entrada 12 V / 3 A',[],[['+12 V','+12V'],['GND','GND']],'pw');
+note(20,120,300,'Protección de entrada',['J1 jack 5,5×2,1 → F1 PTC 2 A → D1 1N5822','C1 470 µF/25 V en el bus de +12 V','Cable del jack al PCB: 20 AWG']);
+chip(130,240,190,'U1 · Buck 12→5 V','MP1584EN / LM2596, ≥3 A',[['IN+','+12V'],['IN−','GND']],[['OUT+','+5V'],['OUT−','GND']],'pw');
+chip(130,370,190,'L1 · C2 · filtro LC','10 µH + 220 µF, solo RF',[['IN','+5V'],['GND','GND']],[['OUT','+5V_RF']],'pw');
+note(20,476,300,'Filtro del riel RF',['L1 10 µH en serie; C2 220 µF + 100 nF a GND','Rizado objetivo < 20 mV p‑p en +5V_RF','Cables del lector lejos del buck y del motor']);
+chip(130,600,190,'U3 · RDM6300','125 kHz EM4100, UART 9600',[['VCC','+5V_RF'],['GND','GND'],['ANT1','ANT'],['ANT2','ANT']],[['TX','RF_TX'],['RX','']]);
+note(20,752,300,'Adaptación RF_TX → RF_RX',['RF_TX ─ 10k ─ RF_RX ─ 20k ─ GND','(obligatorio: el RDM6300 saca 5 V)','ANT: bobina del kit en el borde delantero']);
+note(20,860,300,'Finales de carrera de la tapa',['LID_OPEN, LID_CLOSED: 10k a +3V3, contacto a GND','100 nF en cada uno contra rebotes']);
+chip(500,120,200,'U4 · ESP32‑DevKitC V4','WROOM‑32E, 5 V por VIN',
+ [['VIN 5V','+5V'],['GND','GND'],['3V3','+3V3'],['GPIO16','RF_RX'],['GPIO36','LID_CLOSED'],['GPIO34','BTN_FEED'],['GPIO35','BTN_SET'],['GPIO39','LID_REED'],['GPIO4','BUZ'],['GPIO23','LED_DIN'],['GPIO5','LID_OPEN']],
+ [['GPIO26','STEP'],['GPIO25','DIR'],['GPIO27','EN'],['GPIO13','LID_IN1'],['GPIO17','LID_IN2'],['GPIO14','LID_IN3'],['GPIO15','LID_IN4'],['GPIO32','HX_DT'],['GPIO33','HX_SCK'],['GPIO21','SDA'],['GPIO22','SCL'],['GPIO18','XSHUT1'],['GPIO19','XSHUT2']]);
+note(420,500,360,'Entradas e interfaz',['BTN_FEED, BTN_SET, LID_REED: 10k a +3V3, contacto a GND','BUZ ─ 1k ─ base Q1 2N2222; zumbador 5 V en colector','LED_DIN → 74AHCT125 (5 V) → 330 Ω → WS2812B ×3','470 µF en +5V junto al ULN2003','100 nF en cada módulo; GND en estrella al PCB']);
+chip(900,20,200,'U5 · TMC2209','standalone, stealthChop',
+ [['VM','+12V'],['GND','GND'],['VIO','+3V3'],['STEP','STEP'],['DIR','DIR'],['EN','EN'],['MS1','GND'],['MS2','GND']],
+ [['A1','M1A'],['A2','M1B'],['B1','M2A'],['B2','M2B']]);
+note(850,240,330,'Motor y driver',['M1A/M1B, M2A/M2B → NEMA 17 (bobinas A y B)','100 µF/25 V en VM, pegado al driver','MS1=MS2=GND → 1/8 paso · VREF ≈ 1,0 V','EN con pull‑up 10k a 3V3 (motor libre al arrancar)']);
+chip(900,360,200,'U10 · ULN2003 + M2','28BYJ‑48 de la tapa, 5 V',[['IN1','LID_IN1'],['IN2','LID_IN2'],['IN3','LID_IN3'],['IN4','LID_IN4'],['+5V','+5V'],['GND','GND']],[]);
+chip(900,540,200,'U6 · HX711','24 bit, 10 SPS',[['VCC','+3V3'],['GND','GND'],['DT','HX_DT'],['SCK','HX_SCK']],[['E+','rojo'],['E−','negro'],['A−','blanco'],['A+','verde']]);
+chip(500,690,200,'U7 · VL53L0X #1','presencia, en la torre',[['VIN','+3V3'],['GND','GND'],['SDA','SDA'],['SCL','SCL'],['XSHUT','XSHUT1']],[]);
+chip(900,690,200,'U8 · VL53L0X #2','nivel de tolva',[['VIN','+3V3'],['GND','GND'],['SDA','SDA'],['SCL','SCL'],['XSHUT','XSHUT2']],[]);
+chip(500,860,200,'U9 · DS3231 (opc.)','RTC 0x68, horario sin Wi‑Fi',[['VCC','+3V3'],['GND','GND'],['SDA','SDA'],['SCL','SCL']],[]);
+note(850,860,330,'Bus I²C',['4,7k de SDA y SCL a +3V3 (una sola vez)','Al iniciar: XSHUT1 alto → 0x30; XSHUT2 → 0x29']);
+sch.innerHTML=q;
+
+/* ---------- 3D ---------- */
+const host=document.getElementById('v3d'),lbls=document.getElementById('lbls');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let ok=!!window.THREE&&!!THREE.OrbitControls;
+let renderer;try{if(ok)renderer=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){ok=false}
+if(!ok){document.getElementById('fallback').style.display='block'}else{
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+host.insertBefore(renderer.domElement,lbls);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,1,6000);
+const ctl=new THREE.OrbitControls(cam,renderer.domElement);ctl.enableDamping=true;ctl.target.set(0,190,0);
+scene.add(new THREE.HemisphereLight(0xffffff,0x6f8790,.8));
+const sun=new THREE.DirectionalLight(0xffffff,.75);sun.position.set(350,800,500);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-500,right:500,top:500,bottom:-500,near:10,far:2000});scene.add(sun);
+const gr=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),new THREE.ShadowMaterial({opacity:.18}));gr.rotation.x=-Math.PI/2;gr.position.y=-120;gr.receiveShadow=true;scene.add(gr);
+const G={},shells=[],meta={};
+PARTS.forEach(p=>{meta[p.id]=p;const g=new THREE.Group();g.userData.id=p.id;g.userData.base=new THREE.Vector3();scene.add(g);G[p.id]=g});
+const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.62,metalness:0},o));
+function add(id,geo,m,x,y,z,rx=0,ry=0,rz=0,parent){const me=new THREE.Mesh(geo,m.clone());me.position.set(x,y,z);me.rotation.set(rx,ry,rz);me.castShadow=true;me.receiveShadow=true;(parent||G[id]).add(me);me.userData.id=id;return me}
+const shellM=mat('#e6e9e1');const box=(a,b,c)=>new THREE.BoxGeometry(a,b,c);
+/* base */
+shells.push(add('base',box(240,50,300),shellM,0,25,0));
+/* electrónica */
+add('elec',box(110,1.6,80),mat('#2f6b4f'),0,8,-90);add('elec',box(52,2,28),mat('#1d1f22'),0,11,-75);add('elec',box(18,3,25),mat('#9aa3a8',{metalness:.6}),10,13,-75);
+add('elec',box(20,6,15),mat('#7a1f2b'),35,12,-115);add('elec',box(43,6,21),mat('#1f4f8f'),-30,12,-115);add('elec',box(10,16,5),mat('#222'),-38,17,-60);add('elec',box(33,4,20),mat('#2f6b4f'),35,11,-55);
+/* celda + plataforma */
+add('celda',box(12.7,12.7,80),mat('#b9c2c6',{metalness:.7,roughness:.35}),0,38,75);add('celda',box(14,10,18),mat('#9aa'),0,27,43);add('celda',new THREE.CylinderGeometry(78,78,5,48),shellM,0,53,75);
+/* plato */
+const bowlG=new THREE.LatheGeometry([[0,0],[55,0],[72,46],[74,50],[70,50],[66,8],[0,8]].map(p=>new THREE.Vector2(p[0],p[1])),56);
+add('plato',bowlG,mat('#eaf4f7',{roughness:.25,side:THREE.DoubleSide}),0,55.5,75);add('plato',new THREE.CylinderGeometry(50,46,6,32),mat('#a8551b',{roughness:.9}),0,66,75);
+/* tapa corrediza */
+const lidG=new THREE.Group();lidG.position.set(0,111,70);G.tapa.add(lidG);
+add('tapa',box(150,3,160),mat('#d4dbd6'),0,0,0,0,0,0,lidG);add('tapa',box(150,5,6),mat('#3a4248'),0,0,77,0,0,0,lidG);add('tapa',box(6,6,160),mat('#f0c27a'),69,-4.5,0,0,0,0,lidG);
+/* motor de la tapa y guías */
+[-78,78].forEach(x=>add('servos',box(6,8,300),mat('#9aa3a8'),x,111,0));add('servos',new THREE.CylinderGeometry(14,14,19,24),mat('#2c5d8f'),54,80,0,0,0,Math.PI/2);add('servos',new THREE.CylinderGeometry(16,16,6,24),mat('#f0c27a'),69,88,0,0,0,Math.PI/2);shells.push(add('servos',box(35,44,18),shellM,57.5,86,9));add('servos',box(35,2,32),mat('#2f6b4f'),-40,70,-60);
+/* marco en U */
+shells.push(add('tunel',box(10,85,150),shellM,-86,92.5,75));shells.push(add('tunel',box(10,85,150),shellM,86,92.5,75));shells.push(add('tunel',box(182,45,10),shellM,0,72.5,155));
+/* RFID + ToF */
+const cu=mat('#b8662a',{metalness:.7,roughness:.35});
+add('rfid',box(45,3,3),cu,0,60,153);add('rfid',box(45,3,3),cu,0,90,153);add('rfid',box(3,30,3),cu,-22.5,75,153);add('rfid',box(3,30,3),cu,22.5,75,153);
+add('rfid',box(38,2,19),mat('#2f6b4f'),0,40,128);add('rfid',box(18,13,4),mat('#5b2a86'),0,200,2,-0.7,0,0);
+/* torre */
+shells.push(add('torre',box(180,350,150),shellM,0,225,-75));
+add('torre',new THREE.CylinderGeometry(7,7,4,20),mat('#a8551b'),92,300,-40,0,0,Math.PI/2);add('torre',new THREE.CylinderGeometry(7,7,4,20),mat('#3a4248'),92,300,-80,0,0,Math.PI/2);
+add('torre',new THREE.TorusGeometry(9,2.5,8,24),mat('#ffffff',{emissive:'#d6127e',emissiveIntensity:.6}),92,335,-60,0,Math.PI/2,0);
+/* tolva */
+const hop=add('tolva',new THREE.CylinderGeometry(113,35,145,4,1,true),mat('#cfe7ee',{transparent:true,opacity:.5,side:THREE.DoubleSide,roughness:.2}),0,322.5,-75,0,Math.PI/4);hop.scale.set(1,1,.875);
+add('tolva',new THREE.CylinderGeometry(86,33,95,4),mat('#a8551b',{roughness:.95}),0,297.5,-75,0,Math.PI/4).scale.set(1,1,.875);
+/* tapa tolva */
+add('tapaT',box(176,6,146),shellM,0,403,-75);add('tapaT',box(18,4,13),mat('#5b2a86'),0,398,-75);
+/* sinfín */
+add('sinfin',new THREE.CylinderGeometry(20,20,98,32,1,true),mat('#cfe7ee',{transparent:true,opacity:.45,side:THREE.DoubleSide}),0,230,-59,Math.PI/2);
+const screw=new THREE.Group();screw.position.set(0,230,0);G.sinfin.add(screw);
+{const N=240,pos=[],idx=[],z0=-106,z1=-12,pitch=25;for(let i=0;i<=N;i++){const z=z0+(z1-z0)*i/N,a=(z-z0)/pitch*Math.PI*2;pos.push(5*Math.cos(a),5*Math.sin(a),z,16.5*Math.cos(a),16.5*Math.sin(a),z);if(i<N){const k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}}
+ const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));gg.setIndex(idx);gg.computeVertexNormals();
+ add('sinfin',gg,mat('#f0c27a',{side:THREE.DoubleSide}),0,0,0,0,0,0,screw);add('sinfin',new THREE.CylinderGeometry(5,5,96,16),mat('#f0c27a'),0,0,-59,Math.PI/2,0,0,screw)}
+/* motor */
+add('motor',box(42,42,40),mat('#3a4248',{metalness:.4}),0,230,-129);add('motor',box(42,42,6),mat('#aab',{metalness:.7}),0,230,-106);add('motor',box(56,4,50),shellM,0,207,-120);
+/* rampa */
+add('rampa',box(36,26,96),mat('#d4dbd6',{transparent:true,opacity:.85}),0,167,-8.5,Math.atan2(90,33));
+/* despiece, rayos X, selección */
+const exS=document.getElementById('ex');let ex=0,exT=0,lid=0,lidT=0,spin=false,sel=null,allL=false;
+function setX(on){shells.forEach(m=>{m.material.transparent=on;m.material.opacity=on?.28:1;m.material.depthWrite=!on;m.material.needsUpdate=true})}
+setX(true);
+const listEl=document.getElementById('parts');
+listEl.innerHTML=PARTS.map(p=>`<li><button data-id="${p.id}"><i style="background:${p.c}"></i><span>${p.n}<small>${p.d}</small></span></button></li>`).join('');
+const L={};PARTS.forEach(p=>{const d=document.createElement('div');d.className='lb';d.textContent=p.n;d.style.display='none';lbls.appendChild(d);L[p.id]=d});
+function select(id){sel=sel===id?null:id;PARTS.forEach(p=>{G[p.id].traverse(o=>{if(o.isMesh&&o.material.emissive&&!(p.id==='torre'&&o.geometry.type==='TorusGeometry')){o.material.emissive.set(p.id===sel?'#d6127e':'#000');o.material.emissiveIntensity=p.id===sel?.45:0}})});
+ listEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.id===sel));}
+listEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(b.dataset.id)});
+exS.addEventListener('input',()=>{const o=exT;exT=exS.value/100;const d=cam.position.clone().sub(ctl.target),f=(1+.6*exT)/(1+.6*o);cam.position.copy(ctl.target).add(d.multiplyScalar(f))});
+const tog=(id,fn)=>{const b=document.getElementById(id);b.addEventListener('click',()=>{const v=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',v);fn(v,b)})};
+tog('bX',v=>setX(v));tog('bLid',(v,b)=>{lidT=v?1:0;b.textContent=v?'Cerrar tapa':'Abrir tapa'});tog('bAug',v=>spin=v);tog('bLbl',v=>allL=v);
+const VIEWS={iso:[640,560,760],front:[0,220,1150],side:[1150,230,0],top:[0,1250,1]};
+function view(k){const v=VIEWS[k];cam.position.set(v[0],v[1],v[2]);ctl.target.set(0,190,0);ctl.update()}
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>view(b.dataset.v)));view('iso');
+const ray=new THREE.Raycaster(),pt=new THREE.Vector2();let down=null;
+renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const r=renderer.domElement.getBoundingClientRect();
+ pt.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pt,cam);
+ const hits=ray.intersectObjects(scene.children,true).filter(h=>h.object.userData.id&&!(h.object.material.transparent&&h.object.material.opacity<.4));if(hits.length)select(hits[0].object.userData.id)});
+function size(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(size);ro.observe(host);size();
+const bb=new THREE.Box3(),v3=new THREE.Vector3();
+function frame(){requestAnimationFrame(frame);
+ ex+=(exT-ex)*(reduce?1:.12);lid+=(lidT-lid)*(reduce?1:.08);
+ const k=ex*.75;PARTS.forEach(p=>{const e=p.ex;G[p.id].position.set(e[0]*k,e[1]*k,e[2]*k)});
+ lidG.position.z=70-140*lid;
+ if(spin&&!reduce)screw.rotation.z+=.06;else if(spin)screw.rotation.z+=.3;
+ ctl.update();renderer.render(scene,cam);
+ const W=host.clientWidth,H=host.clientHeight;
+ PARTS.forEach(p=>{const d=L[p.id],show=allL||p.id===sel;if(!show){d.style.display='none';return}
+  bb.setFromObject(G[p.id]);bb.getCenter(v3);v3.y=bb.max.y;v3.project(cam);
+  if(v3.z>1){d.style.display='none';return}d.style.display='block';d.className='lb'+(p.id===sel?' on':'');
+  d.style.left=((v3.x+1)/2*W)+'px';d.style.top=((1-v3.y)/2*H-4)+'px'})}
+frame();
+}
+}
+</script>
+</body></html>

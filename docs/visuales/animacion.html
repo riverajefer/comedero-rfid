@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comedero RFID: animación</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: demostración tranquila, como un plano que cobra vida
+   IDEA: la lámina de levantamiento del comedero, ahora con un día cualquiera encima
+   PICTURE: escena 3D a sangre: el gato llega, come y se va; la leyenda marca cada paso
+   COLOUR/TYPE: Overpass; mar #bfe3ee, tierra #fbfbf2, cobre #a8551b, tinta #13242e, magenta = paso activo
+   LAYOUT: título breve, escena con rótulo y lecturas, barra de tiempo, leyenda de pasos */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e4edf0);--sea:light-dark(#bfe3ee,#11303d);--cu:light-dark(#a8551b,#e39255);--mg:#d6127e;--mut:light-dark(#4a616c,#9db3bc);--line:light-dark(#c8d2ce,#28485a);--card:light-dark(#fbfbf2ee,#0d1c24e6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(26px,3.6vw,38px);line-height:1.05;font-weight:800;margin:0;text-wrap:balance}
+button{font:inherit}button:focus-visible,input:focus-visible{outline:3px solid var(--mg);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{padding:18px max(5vw,16px) 12px;display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;justify-content:space-between}
+.top p{margin:0;color:var(--mut);max-width:60ch}
+</style>
+<header class="top"><h1>Una visita al comedero, paso a paso</h1>
+<p>Animación de 31 s del ciclo completo con el lector RDM6300 y la chapita de collar. Arrastra para girar la cámara.</p></header>
+
+<style>
+.stage{display:grid;grid-template-columns:minmax(0,1fr);background:var(--sea)}
+#v3d{position:relative;height:min(68vh,680px);min-height:400px;cursor:grab}
+#v3d canvas{display:block;width:100%;height:100%}
+.cap{position:absolute;left:16px;top:16px;max-width:min(420px,calc(100% - 32px));background:var(--card);border-radius:10px;padding:12px 14px;pointer-events:none}
+.cap b{display:block;font-size:20px;line-height:1.15}.cap span{font-size:14px;color:var(--mut)}
+.reads{position:absolute;left:16px;bottom:16px;right:16px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.reads div{background:var(--card);border-radius:8px;padding:6px 10px;font-size:13px;white-space:nowrap}
+.reads div i{font-style:normal;color:var(--mut)}.reads div b{font-variant-numeric:tabular-nums}
+.bar{display:flex;align-items:center;gap:8px;padding:10px max(2vw,12px);background:var(--card);border-top:1px solid var(--line);flex-wrap:wrap}
+.bar button{min-height:44px;min-width:44px;padding:6px 14px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
+.bar button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#scrub{flex:1 1 220px;accent-color:var(--cu);min-height:44px}
+#tm{font-variant-numeric:tabular-nums;font-size:14px;color:var(--mut);white-space:nowrap}
+.legend{background:var(--card);padding:16px;display:grid;gap:10px;align-content:start}
+.legend h2{font-size:16px;margin:0}
+#steps{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+#steps button{width:100%;text-align:left;background:transparent;border:0;border-left:3px solid transparent;padding:7px 10px;color:var(--ink);cursor:pointer;display:grid;grid-template-columns:3.2em 1fr;gap:8px;font-size:14px;line-height:1.3}
+#steps button[aria-current=true]{border-left-color:var(--mg);background:light-dark(#d6127e14,#d6127e2a)}
+#steps em{font-style:normal;color:var(--mut);font-variant-numeric:tabular-nums}
+#steps small{display:block;color:var(--mut);font-size:13px}
+.views{display:flex;flex-wrap:wrap;gap:6px}.views button{min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer;font-size:14px}
+.note{font-size:13px;color:var(--mut);margin:0}
+#fallback{display:none;padding:40px;text-align:center}
+@media(min-width:900px){.stage{grid-template-columns:minmax(0,1fr) 320px}.legend{border-left:1px solid var(--line);grid-row:1/3;grid-column:2}#v3d{height:min(64vh,700px)}}
+@media(max-width:600px){.cap b{font-size:17px}.reads div{font-size:12px}}
+</style>
+<section class="stage">
+ <div id="v3d"><p id="fallback">No se pudo iniciar WebGL en este navegador.</p>
+  <div class="cap" aria-live="polite"><b id="capT">Llega el gato</b><span id="capD">El ToF del techo vigila la boca del túnel</span></div>
+  <div class="reads"><div><i>Plato </i><b id="rG">0 g</b></div><div><i>Tapa </i><b id="rL">cerrada</b></div><div><i>Chapita </i><b id="rT">—</b></div><div><i>Motor </i><b id="rM">parado</b></div></div>
+ </div>
+ <div class="bar">
+  <button id="bPlay" aria-label="Pausar">Pausa</button>
+  <button id="bRe" aria-label="Reiniciar">Reiniciar</button>
+  <button id="bSp" aria-pressed="false">Lento ×0,5</button>
+  <input id="scrub" type="range" min="0" max="310" value="0" aria-label="Momento de la animación">
+  <span id="tm">0,0 / 31 s</span>
+ </div>
+ <aside class="legend">
+  <h2>Pasos del ciclo</h2>
+  <ul id="steps"></ul>
+  <div class="views" role="group" aria-label="Cámara"><button data-v="q">Tres cuartos</button><button data-v="s">Lateral</button><button data-v="b">Cerca del plato</button></div>
+  <p class="note">Valores de ejemplo: ración de 20 g, 17 g consumidos, chapita 0A00F3B2C1. Tiempos acortados para la animación; en el aparato real la tapa espera 5 s sin presencia antes de cerrar y tarda 4–6 s en abrir.</p>
+ </aside>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const T=31;
+const STEPS=[
+ [0,'Llega el gato','El ToF de la torre vigila el plato'],
+ [5,'Presencia detectada','El ToF mide menos de 12 cm y despierta el lector'],
+ [6,'Lee la chapita','El RDM6300 lee el collar; los motores quietos'],
+ [7.5,'Abre la tapa','Chapita autorizada: la tapa se retira hacia atrás, lejos del gato'],
+ [12,'Dispensa la ración','El sinfín gira hasta que la báscula marca 20 g'],
+ [14.5,'Come','La báscula registra cuánto come'],
+ [20.8,'Se va','Se aparta del comedero y se va'],
+ [24.5,'Cierra la tapa','Sin presencia: avanza despacio y retrocede si toca algo'],
+ [29.5,'Reposo','Visita registrada: 17 g consumidos']
+];
+const stEl=document.getElementById('steps');
+stEl.innerHTML=STEPS.map((s,i)=>`<li><button data-i="${i}"><em>${s[0].toFixed(1).replace('.',',')} s</em><span>${s[1]}<small>${s[2]}</small></span></button></li>`).join('');
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const host=$('v3d');
+let ok=!!window.THREE&&!!THREE.OrbitControls,renderer;
+try{if(ok)renderer=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){ok=false}
+if(!ok){$('fallback').style.display='block'}else{
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+host.insertBefore(renderer.domElement,host.firstChild);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,1,8000);
+const ctl=new THREE.OrbitControls(cam,renderer.domElement);ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*.49;
+scene.add(new THREE.HemisphereLight(0xffffff,0x6f8790,.8));
+const sun=new THREE.DirectionalLight(0xffffff,.75);sun.position.set(500,900,700);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-900,right:900,top:900,bottom:-900,near:10,far:3000});scene.add(sun);
+const gr=new THREE.Mesh(new THREE.PlaneGeometry(6000,6000),new THREE.ShadowMaterial({opacity:.2}));gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;scene.add(gr);
+const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.62,metalness:0},o));
+const box=(a,b,c)=>new THREE.BoxGeometry(a,b,c);
+function add(par,geo,m,x,y,z,rx=0,ry=0,rz=0){const me=new THREE.Mesh(geo,m);me.position.set(x,y,z);me.rotation.set(rx,ry,rz);me.castShadow=true;me.receiveShadow=true;par.add(me);return me}
+const glass={transparent:true,opacity:.3,depthWrite:false};
+const shellM=mat('#e6e9e1',glass),solidM=mat('#e6e9e1');
+const F=new THREE.Group();scene.add(F);
+/* comedero */
+add(F,box(240,50,300),shellM,0,25,0);
+add(F,box(110,1.6,80),mat('#2f6b4f'),0,8,-90);add(F,box(52,2,28),mat('#1d1f22'),0,11,-75);
+add(F,box(12.7,12.7,80),mat('#b9c2c6',{metalness:.7,roughness:.35}),0,38,75);add(F,new THREE.CylinderGeometry(78,78,5,48),solidM,0,53,75);
+add(F,new THREE.LatheGeometry([[0,0],[55,0],[72,46],[74,50],[70,50],[66,8],[0,8]].map(p=>new THREE.Vector2(p[0],p[1])),56),mat('#eaf4f7',{roughness:.25,side:THREE.DoubleSide}),0,55.5,75);
+const kib=add(F,new THREE.CylinderGeometry(50,46,8,32),mat('#a8551b',{roughness:.9}),0,64,75);
+const lidG=new THREE.Group();lidG.position.set(0,111,70);F.add(lidG);
+add(lidG,box(150,3,160),mat('#d4dbd6'),0,0,0);add(lidG,box(150,5,6),mat('#3a4248'),0,0,77);add(lidG,box(6,6,160),mat('#f0c27a'),69,-4.5,0);
+[-78,78].forEach(x=>add(F,box(6,8,300),mat('#9aa3a8'),x,111,0));add(F,new THREE.CylinderGeometry(14,14,19,24),mat('#2c5d8f'),54,80,0,0,0,Math.PI/2);
+const pin=add(F,new THREE.CylinderGeometry(16,16,6,12),mat('#f0c27a'),69,88,0,0,0,Math.PI/2);add(F,box(35,44,18),shellM,57.5,86,9);
+add(F,box(10,85,150),shellM,-86,92.5,75);add(F,box(10,85,150),shellM,86,92.5,75);add(F,box(182,45,10),shellM,0,72.5,155);
+const cuM=mat('#b8662a',{metalness:.6,roughness:.35,emissive:'#d6127e',emissiveIntensity:0});
+add(F,box(45,3,3),cuM,0,60,153);add(F,box(45,3,3),cuM,0,90,153);add(F,box(3,30,3),cuM,-22.5,75,153);add(F,box(3,30,3),cuM,22.5,75,153);
+add(F,box(18,13,4),mat('#5b2a86'),0,200,2,-0.7,0,0);
+add(F,box(180,350,150),shellM,0,225,-75);
+const ledM=mat('#ffffff',{emissive:'#2aa7a0',emissiveIntensity:.5});add(F,new THREE.TorusGeometry(9,2.5,8,24),ledM,92,335,-60,0,Math.PI/2,0);
+add(F,new THREE.CylinderGeometry(7,7,4,20),mat('#a8551b'),92,300,-40,0,0,Math.PI/2);
+const hop=add(F,new THREE.CylinderGeometry(113,35,145,4,1,true),mat('#cfe7ee',{transparent:true,opacity:.45,side:THREE.DoubleSide,roughness:.2,depthWrite:false}),0,322.5,-75,0,Math.PI/4);hop.scale.set(1,1,.875);
+add(F,new THREE.CylinderGeometry(86,33,95,4),mat('#a8551b',{roughness:.95}),0,297.5,-75,0,Math.PI/4).scale.set(1,1,.875);
+add(F,box(176,6,146),solidM,0,403,-75);
+add(F,new THREE.CylinderGeometry(20,20,98,32,1,true),mat('#cfe7ee',{transparent:true,opacity:.4,side:THREE.DoubleSide,depthWrite:false}),0,230,-59,Math.PI/2);
+const screw=new THREE.Group();screw.position.set(0,230,0);F.add(screw);
+{const N=240,pos=[],idx=[],z0=-106,z1=-12,pitch=25;for(let i=0;i<=N;i++){const z=z0+(z1-z0)*i/N,a=(z-z0)/pitch*Math.PI*2;pos.push(5*Math.cos(a),5*Math.sin(a),z,16.5*Math.cos(a),16.5*Math.sin(a),z);if(i<N){const k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}}
+ const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));gg.setIndex(idx);gg.computeVertexNormals();
+ add(screw,gg,mat('#f0c27a',{side:THREE.DoubleSide}),0,0,0);add(screw,new THREE.CylinderGeometry(5,5,96,16),mat('#f0c27a'),0,0,-59,Math.PI/2)}
+add(F,box(42,42,40),mat('#3a4248',{metalness:.4}),0,230,-129);
+add(F,box(36,26,96),mat('#d4dbd6',{transparent:true,opacity:.6,depthWrite:false}),0,167,-8.5,Math.atan2(90,33));
+/* pulso RFID */
+const ringM=new THREE.MeshBasicMaterial({color:'#d6127e',transparent:true,opacity:0,depthWrite:false});
+const rings=[0,1,2].map(()=>{const r=new THREE.Mesh(new THREE.TorusGeometry(1,.04,6,40),ringM.clone());r.position.set(0,75,156);F.add(r);return r});
+/* croquetas que caen */
+const kM=mat('#8f4716',{roughness:.9}),bits=[];
+for(let i=0;i<14;i++){const b=add(F,new THREE.SphereGeometry(4.5,8,6),kM,0,0,0);b.visible=false;const h=Math.sin(i*12.9898)*43758.5453;b.userData={dx:((h-Math.floor(h))-.5)*60,dz:30+((h*7)%1+1)%1*50,ts:12.2+i*.13};bits.push(b)}
+/* gato: personaje original de primitivas, mirando a -Z */
+const C=new THREE.Group();scene.add(C);
+const fur=mat('#8c7b6b',{roughness:.85}),furD=mat('#6f5f52',{roughness:.85}),wh=mat('#f1ebe2',{roughness:.8});
+const sph=new THREE.SphereGeometry(1,28,18);
+const sp=(par,m,x,y,z,sx,sy,sz)=>{const me=add(par,sph,m,x,y,z);me.scale.set(sx,sy,sz);return me};
+sp(C,fur,0,170,0,70,64,150);sp(C,fur,0,176,-108,60,60,60);sp(C,fur,0,166,106,62,58,66);sp(C,furD,0,214,10,40,18,120);sp(C,wh,0,140,-120,40,34,40);
+const neck=new THREE.Group();neck.position.set(0,190,-140);C.add(neck);
+add(neck,new THREE.CylinderGeometry(28,34,70,16),fur,0,0,-30,Math.PI/2);
+sp(neck,fur,0,5,-98,46,42,48);sp(neck,wh,0,-12,-136,24,18,20);sp(neck,mat('#d98b95'),0,-4,-155,6,4,4);
+[-1,1].forEach(s=>{sp(neck,mat('#1f2a18',{roughness:.3}),s*18,14,-134,6,7,4);add(neck,new THREE.ConeGeometry(15,34,4),furD,s*26,46,-92,0,Math.PI/4,-s*.3)});
+add(neck,new THREE.TorusGeometry(35,5,10,32),mat('#2c5d8f'),0,-2,-45);
+add(neck,new THREE.CylinderGeometry(11,11,3,20),mat('#c9883f',{metalness:.6,roughness:.3}),0,-46,-48,Math.PI/2);
+const legs=[];[[-30,-105],[30,-105],[-30,105],[30,105]].forEach(([x,z])=>{const g=new THREE.Group();g.position.set(x,135,z);C.add(g);add(g,new THREE.CylinderGeometry(15,12,135,12),fur,0,-67,0);sp(g,wh,0,-130,-4,16,9,19);legs.push(g)});
+const tail=new THREE.Group();tail.position.set(0,180,150);C.add(tail);
+add(tail,new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0,0,0],[0,30,50],[0,90,78],[0,150,64],[0,185,24]].map(p=>new THREE.Vector3(...p))),40,9,8,false),furD,0,0,0);
+/* línea de tiempo */
+const cl=x=>Math.max(0,Math.min(1,x)),ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,seg=(t,a,b)=>ease(cl((t-a)/(b-a))),L=(a,b,u)=>a+(b-a)*u;
+function catAt(t){let z,rot=0;
+ if(t<5){const u=t/5;z=L(1250,335,1-(1-u)*(1-u))}else if(t<20.8)z=335;else if(t<22.2)z=L(335,450,seg(t,20.8,22.2));
+ else if(t<23.6){z=450;rot=Math.PI*seg(t,22.2,23.6)}else{const u=cl((t-23.6)/3.4);z=L(450,1500,u*u);rot=Math.PI}
+ return{z,rot}}
+function neckAt(t){if(t<5)return .25+.04*Math.sin(t*6);if(t<6)return L(.25,-.25,seg(t,5,6));if(t<7.5)return -.25;if(t<12.5)return L(-.25,.1,seg(t,7.5,8.5))+.03*Math.sin(t*3);
+ if(t<14.5)return L(.1,-.86,seg(t,13,14.5));if(t<20)return -.86+.06*Math.sin(t*9);if(t<20.8)return L(-.86,.25,seg(t,20,20.8));return .25}
+const gramsAt=t=>Math.max(0,20*seg(t,12.2,14.2)-17*cl((t-14.6)/5.4));
+const lidAt=t=>cl((t-7.5)/4.5)-cl((t-24.5)/5);
+const stepAt=t=>{let k=0;STEPS.forEach((s,i)=>{if(t>=s[0])k=i});return k};
+let t=0,play=!reduce,speed=1,lastK=-1;const scrub=$('scrub');
+function pose(t){
+ const a=catAt(t),b=catAt(Math.min(T,t+.05));C.position.z=a.z;C.rotation.y=a.rot;
+ const sp=Math.abs(b.z-a.z)/.05+Math.abs(b.rot-a.rot)/.05*80,amp=cl(sp/150)*.5,dist=(1250-a.z)/38+a.rot*6+(t>20.8&&t<22.2?-(a.z-335)/30:0);
+ legs.forEach((g,i)=>g.rotation.x=amp*Math.sin(dist+(i===0||i===3?0:Math.PI)));
+ C.position.y=amp*6*Math.abs(Math.sin(dist));
+ neck.rotation.x=neckAt(t);tail.rotation.z=.25*Math.sin(t*2.2);tail.rotation.x=.08*Math.sin(t*1.3);
+ const lid=lidAt(t);lidG.position.z=70-140*lid;pin.rotation.x=-lid*140/16;
+ screw.rotation.z=-Math.min(Math.max(t-12,0),2)*7;
+ const g=gramsAt(t);kib.visible=g>.4;kib.scale.y=Math.max(.15,g/20);kib.position.y=60+4*kib.scale.y;
+ bits.forEach(bt=>{const d=bt.userData,u=(t-d.ts)/.7;if(u<0||u>1){bt.visible=false;return}bt.visible=true;
+  if(u<.55){const v=u/.55;bt.position.set(0,L(214,124,v),L(-24,7,v))}else{const v=(u-.55)/.45;bt.position.set(d.dx*v,124-60*v*v,L(7,d.dz,v))}});
+ const rd=t>=6&&t<7.5;rings.forEach((r,i)=>{const p=((t-6)*1.6+i/3)%1;r.visible=rd;r.scale.setScalar(20+60*p);r.material.opacity=rd?.8*(1-p):0});
+ cuM.emissiveIntensity=rd?.5+.4*Math.sin(t*20):0;
+ const led=t>=5&&t<6?['#f5a623',.9]:rd?['#d6127e',.6+.4*Math.sin(t*16)]:t>=7.5&&t<24.5?['#28b463',.9]:t>=24.5&&t<29.5?['#f5a623',.7]:['#2aa7a0',.45];
+ ledM.emissive.set(led[0]);ledM.emissiveIntensity=led[1];
+ const k=stepAt(t);if(k!==lastK){lastK=k;$('capT').textContent=STEPS[k][1];$('capD').textContent=STEPS[k][2];stEl.querySelectorAll('button').forEach((x,i)=>x.setAttribute('aria-current',i===k))}
+ $('rG').textContent=Math.round(g)+' g';
+ $('rL').textContent=lid<=0.01?'cerrada':lid>=.99?'abierta':(t<18?'abriendo':'cerrando');
+ $('rT').textContent=t<7?'—':(t<29.5?'autorizada · 0A00F3B2C1':'—');
+ $('rM').textContent=t>=12&&t<14?'sinfín girando':(lid>.005&&lid<.995?'tapa en marcha':'parado');
+ $('tm').textContent=t.toFixed(1).replace('.',',')+' / 31 s';scrub.value=Math.round(t*10);
+}
+const VIEWS={q:[[900,460,1050],[0,130,330]],s:[[1250,320,420],[0,150,420]],b:[[300,340,380],[0,110,110]]};
+function view(k){const v=VIEWS[k];cam.position.set(...v[0]);ctl.target.set(...v[1]);ctl.update()}
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>view(b.dataset.v)));view('q');
+const bP=$('bPlay');function setPlay(v){play=v;bP.textContent=v?'Pausa':'Reproducir';bP.setAttribute('aria-label',v?'Pausar':'Reproducir')}setPlay(play);
+bP.addEventListener('click',()=>setPlay(!play));
+$('bRe').addEventListener('click',()=>{t=0;setPlay(true)});
+$('bSp').addEventListener('click',e=>{speed=speed===1?.5:1;e.currentTarget.setAttribute('aria-pressed',speed!==1)});
+scrub.addEventListener('input',()=>{t=scrub.value/10;setPlay(false);pose(t)});
+stEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;t=STEPS[+b.dataset.i][0]+.01;pose(t)});
+function size(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(size);ro.observe(host);size();
+let prev=performance.now();
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-prev)/1000);prev=now;
+ if(play){t=(t+dt*speed)%T}pose(t);ctl.update();renderer.render(scene,cam)}
+pose(0);requestAnimationFrame(frame);
+}
+}
+</script>
+</body></html>
