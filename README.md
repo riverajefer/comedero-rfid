@@ -34,6 +34,7 @@ Comedero automático con ESP32 que solo abre el plato cuando reconoce la chapita
 ```
 docs/
   especificacion.md        Decisiones de diseño, montaje, calibración y riesgos
+  fases.md                 Plan del prototipo por fases, con compras y pruebas
   hardware/
     bom.csv                Lista de materiales con precio aproximado
     pines.md               Mapa de pines del ESP32
@@ -52,10 +53,7 @@ Los archivos de `docs/visuales/` se abren directamente en el navegador (necesita
 
 ## Próximos pasos
 
-- [ ] Comprar el RDM6300 y dos chapitas EM4100 y medir la lectura en banco
-- [ ] Modelar las piezas en CAD paramétrico y exportar STL
-- [ ] Imprimir primero el marco (P04) y el soporte de antena (P05), y probar la lectura con el gato
-- [ ] Escribir el firmware: máquina de estados, horario y registro por Wi-Fi
+El prototipo (carcasa de cartón paja, electrónica en protoboard) se monta en 7 fases, de la alimentación a la tapa del plato. Ver [docs/fases.md](docs/fases.md).
 
 ## Seguridad
 
