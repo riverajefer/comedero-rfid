@@ -20,7 +20,7 @@ Las mejoras aplazadas (seguridad avanzada de la tapa, lector de microchip de 134
 
 Total pendiente: unos 75 USD (≈ 247.000 COP a 3.300), más los sustitutos mecánicos. Ya están comprados el ESP32, la fuente de 12 V y el filamento (este último queda para la versión final). Los precios salen de la [lista de materiales](https://claude.ai/artifact/CPHYAg62PfhBJB1cc5xMZk).
 
-El firmware se escribe como un proyecto PlatformIO que crece con cada fase: un módulo por subsistema y una prueba por consola serie para cada uno.
+El detalle de cada fase (cableado pin por pin, carcasa de cartón, firmware y comprobaciones) está en la [guía paso a paso](guia/README.md). El firmware es un proyecto PlatformIO con un entorno por fase, en [firmware/](../firmware/).
 
 ---
 
