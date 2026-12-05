@@ -1,6 +1,6 @@
 # Plan por fases del prototipo
 
-El prototipo se monta por partes que se pueden probar solas, de la alimentación hacia fuera. Cada fase deja algo funcionando y solo pide comprar lo que usa. La carcasa es de cartón paja y la electrónica va en protoboard, así que cada fase suma su trozo de carcasa y su módulo de firmware.
+El prototipo se monta por partes que se pueden probar solas, de la alimentación hacia fuera. Cada fase deja algo funcionando y solo pide comprar lo que usa. La carcasa es de cartón paja y se arma entera en la fase 2, con los huecos y soportes de todo lo que viene después; la electrónica va en protoboard, y cada fase suma su módulo y su firmware.
 
 La apertura de la tapa del plato va al final, por decisión de Jefferson. Hasta entonces el plato queda abierto y el comedero funciona como dosificador con báscula y lector.
 
@@ -11,16 +11,17 @@ Las mejoras aplazadas (seguridad avanzada de la tapa, lector de microchip de 134
 | Fase | Qué queda funcionando | Por comprar (USD aprox.) |
 | --- | --- | --- |
 | 1. Alimentación, ESP32 e interfaz | Rieles de 12 V, 5 V y 5 V filtrado; ESP32 con LEDs, zumbador y botones | 22,10 |
-| 2. Lector RFID | Reconoce la chapita del collar en el marco de cartón | 21,00 |
-| 3. Báscula | Pesa el plato con tara y calibración | 7,40 |
-| 4. Presencia, nivel y hora | Detecta al gato, mide la tolva y guarda la hora | 6,00 (+2 con el DS3231) |
-| 5. Dispensado | Sirve una ración por gramos con el sinfín | 13,80 + sustituto del sinfín |
-| 6. Wi-Fi, horario y registro | Ciclo completo sin tapa, con horario y registro | 0 |
-| 7. Tapa del plato | La tapa abre al reconocer al gato y cierra cuando se va | 4,50 + sustituto del piñón y la cremallera |
+| 2. Carcasa de cartón | Base, marco en U, torre, estante del sinfín y tolva, con planos de despiece y vista 3D | 14,00 |
+| 3. Lector RFID | Reconoce la chapita del collar en el marco de cartón | 9,00 |
+| 4. Báscula | Pesa el plato con tara y calibración | 7,40 |
+| 5. Presencia, nivel y hora | Detecta al gato, mide la tolva y guarda la hora | 6,00 (+2 con el DS3231) |
+| 6. Dispensado | Sirve una ración por gramos con el sinfín | 13,80 + sustituto del sinfín |
+| 7. Wi-Fi, horario y registro | Ciclo completo sin tapa, con horario y registro | 0 |
+| 8. Tapa del plato | La tapa abre al reconocer al gato y cierra cuando se va | 4,50 + sustituto del piñón y la cremallera |
 
-Total pendiente: unos 75 USD (≈ 247.000 COP a 3.300), más los sustitutos mecánicos. Ya están comprados el ESP32, la fuente de 12 V y el filamento (este último queda para la versión final). Los precios salen de la [lista de materiales](https://claude.ai/artifact/CPHYAg62PfhBJB1cc5xMZk).
+Total pendiente: unos 77 USD (≈ 254.000 COP a 3.300), más los sustitutos mecánicos. Ya están comprados el ESP32, la fuente de 12 V y el filamento (este último queda para la versión final). Los precios salen de la [lista de materiales](https://claude.ai/artifact/CPHYAg62PfhBJB1cc5xMZk).
 
-El firmware se escribe como un proyecto PlatformIO que crece con cada fase: un módulo por subsistema y una prueba por consola serie para cada uno.
+El detalle de cada fase (cableado pin por pin, carcasa de cartón, firmware y comprobaciones) está en la [guía paso a paso](guia/README.md). El firmware es un proyecto PlatformIO con un entorno por fase, en [firmware/](../firmware/).
 
 ---
 
@@ -61,7 +62,36 @@ El firmware se escribe como un proyecto PlatformIO que crece con cada fase: un m
 
 ---
 
-## Fase 2. Lector RFID
+## Fase 2. Carcasa de cartón
+
+**Objetivo.** Armar de una vez toda la carcasa de cartón paja, con los huecos y soportes de los módulos de las fases siguientes, para no tener que rehacerla por trozos.
+
+**Componentes**
+
+| Componente | Cant. | USD |
+| --- | --- | --- |
+| Cartón paja de 2 mm (pliegos de 70 × 100 cm) | 3 | 1,50 |
+| Plato de cerámica Ø144 mm, sin borde metálico | 1 | 8,00 |
+| Retales de MDF de 3–5 mm (200 × 80 y 100 × 80 mm) | 2 | — |
+| Silicona caliente | — | 1,50 |
+| Cinta doble faz | 1 | 1,00 |
+| Cinta de papel | 1 | 1,00 |
+| Velcro adhesivo | 1 | 1,00 |
+
+**Montaje.** Base de 240 × 300 × 50 mm de una pieza en cruz, con el hueco de Ø160 para la plataforma del plato (centro a 95 mm del borde delantero) y fondo desmontable con velcro, que lleva la bandeja de electrónica y el MDF de la celda. Marco en U de 182 × 174 × 80 mm alrededor del plato. Torre de 180 × 130 × 350 mm de una sola tira doblada, con el hueco de 164 × 30 mm para la rampa y la tapa, la cuña del sensor de presencia y una puerta trasera de servicio. Dentro, el estante del sinfín y una tolva de unos 1,7 L colgada de dos travesaños. Los cables suben por fuera de la torre, por el lado derecho.
+
+Los planos de despiece y la vista 3D están en [docs/carcasa/](carcasa/), generados desde [tools/carcasa/](../tools/carcasa/).
+
+**Cómo probarla**
+1. Saca y vuelve a poner el fondo con la electrónica.
+2. Pon el plato sobre la plataforma: queda centrado en el marco y la plataforma no roza el hueco.
+3. Aprieta la tapa de la base junto a la torre: no se hunde.
+
+**Terminada cuando** todas las piezas están pegadas y a escuadra, el comedero no cojea, la tolva cuelga recta sobre el estante y el fondo sale y entra sin desmontar nada más.
+
+---
+
+## Fase 3. Lector RFID
 
 **Objetivo.** Reconocer la chapita del collar a la distancia real a la que cuelga cuando el gato come.
 
@@ -72,12 +102,8 @@ El firmware se escribe como un proyecto PlatformIO que crece con cada fase: un m
 | RDM6300 + antena del kit | 1 | 3,00 |
 | Chapita EM4100 de collar | 2 | 1,00 |
 | Collar con cierre de seguridad | 1 | 5,00 |
-| Plato de cerámica Ø144 mm | 1 | 8,00 |
-| Cartón paja (pliegos) | 3 | 1,50 |
-| Silicona caliente | — | 1,50 |
-| Cinta doble faz | 1 | 1,00 |
 
-**Montaje.** RDM6300 en +5V_RF; su TX a GPIO16 con el divisor 10k/20k. Primer trozo de carcasa: la base y el marco en U de cartón alrededor del plato, con la antena vertical en el borde delantero y cable de antena de 15 cm como máximo.
+**Montaje.** RDM6300 en +5V_RF; su TX a GPIO16 con el divisor 10k/20k. La antena va vertical por dentro del borde delantero del marco en U (fase 2), con un cable de antena de 15 cm como máximo.
 
 **Firmware.** Lectura por UART2 a 9600, validación del checksum, lista de chapitas autorizadas guardada en memoria. Alta de chapita: mantener BTN_SET y acercar la chapita. LED verde y pitido corto si está autorizada, rojo si no.
 
@@ -91,7 +117,7 @@ El firmware se escribe como un proyecto PlatformIO que crece con cada fase: un m
 
 ---
 
-## Fase 3. Báscula
+## Fase 4. Báscula
 
 **Objetivo.** Saber cuánto pesa lo que hay en el plato, con la precisión que necesita el dispensado.
 
@@ -103,7 +129,7 @@ El firmware se escribe como un proyecto PlatformIO que crece con cada fase: un m
 | Tornillos M4 o M5 para la celda | 2 | 0,40 |
 | Tornillos M3 + tuercas (lote) | — | 4,00 |
 
-**Montaje.** HX711 a +3V3, DT a GPIO32, SCK a GPIO33. La celda atornillada en voladizo: un extremo a la base y el otro a la plataforma del plato. La plataforma del plato puede ser un disco de cartón doble. Debajo de la celda conviene un trozo de MDF o madera, porque el cartón solo se dobla y falsea la lectura.
+**Montaje.** HX711 a +3V3, DT a GPIO32, SCK a GPIO33. La celda atornillada en voladizo: un extremo a la base y el otro a la plataforma del plato. La celda va sobre el MDF del fondo de la base y la plataforma es un disco de cartón doble, los dos preparados en la fase 2: el cartón solo se dobla y falsea la lectura.
 
 **Firmware.** Tara con BTN_SET, factor de calibración guardado en memoria, lectura filtrada (media de varias muestras).
 
@@ -117,7 +143,7 @@ El firmware se escribe como un proyecto PlatformIO que crece con cada fase: un m
 
 ---
 
-## Fase 4. Presencia, nivel de tolva y hora
+## Fase 5. Presencia, nivel de tolva y hora
 
 **Objetivo.** Saber cuándo llega y se va el gato, cuánto pienso queda y qué hora es aunque se caiga el Wi-Fi.
 
@@ -128,9 +154,9 @@ El firmware se escribe como un proyecto PlatformIO que crece con cada fase: un m
 | Sensor ToF VL53L0X | 2 | 6,00 |
 | RTC DS3231 (opcional) | 1 | 2,00 |
 
-**Montaje.** Bus I²C en GPIO21/22 con una sola pareja de pull-ups de 4,7k. XSHUT del sensor de presencia a GPIO18 y del de nivel a GPIO19. Trozo de carcasa: la torre de cartón con el sensor de presencia mirando al plato, y el sensor de nivel en el techo de donde irá la tolva.
+**Montaje.** Bus I²C en GPIO21/22 con una sola pareja de pull-ups de 4,7k. XSHUT del sensor de presencia a GPIO18 y del de nivel a GPIO19. El sensor de presencia va en la cuña de la torre, mirando casi en horizontal por encima del plato; el de nivel, en la tapa de la torre mirando a la tolva.
 
-**Firmware.** Reasignar el sensor de presencia a 0x30 al iniciar. El sensor de presencia despierta la lectura RFID de la fase 2. Nivel de tolva en porcentaje. Hora desde el DS3231.
+**Firmware.** Reasignar el sensor de presencia a 0x30 al iniciar. El sensor de presencia despierta la lectura RFID de la fase 3. Nivel de tolva en porcentaje. Hora desde el DS3231.
 
 **Cómo probarla**
 1. Un escáner I²C debe ver 0x29, 0x30 y 0x68.
@@ -142,7 +168,7 @@ El firmware se escribe como un proyecto PlatformIO que crece con cada fase: un m
 
 ---
 
-## Fase 5. Dispensado
+## Fase 6. Dispensado
 
 **Objetivo.** Servir una ración por gramos, cortando cuando la báscula llega a la cantidad programada.
 
@@ -157,7 +183,7 @@ El firmware se escribe como un proyecto PlatformIO que crece con cada fase: un m
 
 **El sinfín.** En el diseño era una pieza impresa. Para el prototipo hay que elegir un sustituto antes de comprar: un sinfín comprado (los de comederos comerciales de repuesto), una rueda dosificadora de cartón con compartimentos, o imprimir solo el sinfín (P12) y el tubo (P11) con el PETG que ya está comprado.
 
-**Montaje.** TMC2209 en +12V con 100 µF pegado al driver; VIO a +3V3; STEP/DIR/EN a GPIO26/25/27 con pull-up en EN; MS1 = MS2 = GND. Ajusta VREF a ≈1,0 V antes de conectar el motor. Tolva de cartón con la tapa y el reed a GPIO39.
+**Montaje.** TMC2209 en +12V con 100 µF pegado al driver; VIO a +3V3; STEP/DIR/EN a GPIO26/25/27 con pull-up en EN; MS1 = MS2 = GND. Ajusta VREF a ≈1,0 V antes de conectar el motor. El sinfín y el motor van en el estante de la torre, bajo la tolva; el reed a GPIO39, frente al imán de la tapa de la torre.
 
 **Firmware.** Girar el sinfín en tandas cortas hasta que la báscula alcanza los gramos pedidos. Si la báscula no sube tras unas vueltas, invertir el giro, reintentar y avisar con LED y pitido. BTN_FEED sirve una ración manual. Parar el motor mientras se lee la chapita.
 
@@ -172,7 +198,7 @@ El firmware se escribe como un proyecto PlatformIO que crece con cada fase: un m
 
 ---
 
-## Fase 6. Wi-Fi, horario y registro
+## Fase 7. Wi-Fi, horario y registro
 
 **Objetivo.** Unir todo en la máquina de estados del ciclo (sin la tapa) y poder verlo y configurarlo desde el móvil.
 
@@ -196,7 +222,7 @@ El firmware se escribe como un proyecto PlatformIO que crece con cada fase: un m
 
 ---
 
-## Fase 7. Tapa del plato
+## Fase 8. Tapa del plato
 
 **Objetivo.** Que el plato solo quede abierto para el gato autorizado: la tapa se retira al reconocerlo y cierra despacio cuando se va.
 
