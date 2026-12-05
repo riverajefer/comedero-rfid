@@ -22,7 +22,7 @@ s.dot(340,yP,'12v'); s.cap(340,yP,'C1  470 µF/25 V','12v',True)
 s.flag(250,yP-46,'12v','+12V (regleta)')
 # to TMC (phase 5)
 s.dot(410,yP,'12v'); s.wire([(410,yP),(410,yP-50),(470,yP-50)],'12v')
-s.text(478,yP-46,'→ TMC2209 VM (fase 5), cable 20 AWG',12,weight=600,color=C['12v'])
+s.text(478,yP-46,'→ TMC2209 VM (fase 6), cable 20 AWG',12,weight=600,color=C['12v'])
 # buck
 B=s.comp(480,yP-30,140,'Buck 12 → 5 V','MP1584 / LM2596',L=['IN+','IN−'],R=['OUT+','OUT−'],top=46)
 s.wire([(470,yP),(470,B['IN+'][1]),B['IN+']],'12v')
@@ -135,7 +135,7 @@ s.text(ax+60,ay+62,'Antena del kit',12,'middle',700)
 s.text(ax+60,ay+78,'vertical en el borde delantero',11,'middle')
 s.text(ax+60,ay+93,'cable ≤ 15 cm, sin metal cerca',11,'middle')
 s.note(40,280,['Divisor: 5 V × 20k / (10k + 20k) = 3,3 V, lo máximo que acepta el GPIO16.','+5V_RF es la salida del filtro LC de la fase 1: nunca el +5V general.'],12)
-sheets.append(('fase-2-rfid','Fase 2 · Lector RFID',
+sheets.append(('fase-3-rfid','Fase 3 · Lector RFID',
  'El RDM6300 se alimenta del +5V_RF filtrado. Su salida TX es de 5 V, así que pasa por un divisor de 10 kΩ y 20 kΩ antes de llegar al GPIO16. La antena va a ANT1 y ANT2 y no tiene polaridad.',s))
 
 # ---------- 3. Báscula ----------
@@ -158,7 +158,7 @@ s.add(f'<rect x="{cx}" y="{H["E+"][1]-18}" width="200" height="{H["A+"][1]-H["E+
 s.text(cx+100,H['E+'][1]+22,'Celda de carga 1 kg',14,'middle',700)
 s.text(cx+100,H['E+'][1]+40,'flecha hacia abajo',11,'middle')
 s.note(40,250,['Los colores son los habituales: si al poner peso la lectura baja, intercambia A+ y A−.','HX711 a +3V3, con un condensador de 100 nF entre VCC y GND junto al módulo.'],12)
-sheets.append(('fase-3-bascula','Fase 3 · Báscula',
+sheets.append(('fase-4-bascula','Fase 4 · Báscula',
  'La celda de carga va al HX711 por sus cuatro hilos de color. El HX711 se alimenta a 3,3 V y entrega la lectura al ESP32 por DT (GPIO32) y SCK (GPIO33).',s))
 
 # ---------- 4. I2C ----------
@@ -187,7 +187,7 @@ for i,(x,n,sub,pins,xs) in enumerate(mods):
     s.wire([M[vk],(x-62,M[vk][1])],'3v3'); s.text(x-66,M[vk][1]+4,'+3V3',10.5,'end',700,C['3v3'])
     s.wire([M['GND'],(x-62,M['GND'][1])],'gnd'); s.text(x-66,M['GND'][1]+4,'GND',10.5,'end',700)
 s.note(40,ytop+30,['Los cables que se cruzan','sin punto no se tocan.','','Una sola pareja de','pull-ups de 4,7 kΩ','para todo el bus.','','100 nF entre VCC y','GND de cada módulo.','','DS3231 con pila CR2032','(SQW y 32K libres).'],11.5)
-sheets.append(('fase-4-i2c','Fase 4 · Bus I²C: presencia, nivel y reloj',
+sheets.append(('fase-5-i2c','Fase 5 · Bus I²C: presencia, nivel y reloj',
  'Los tres módulos comparten SDA (GPIO21) y SCL (GPIO22) con una sola pareja de pull-ups. Los dos VL53L0X salen de fábrica con la misma dirección: el firmware los enciende uno a uno con XSHUT (GPIO18 y GPIO19) y cambia el de presencia a 0x30.',s))
 
 # ---------- 5. Dispensado ----------
@@ -227,7 +227,7 @@ s.wire([(200,yr+20),(250,yr+20)],'sig'); s.res(250,yr+20,250,yr-30,'10 kΩ'); s.
 s.vswitch(200,yr+60,yr+120,'Reed de la tapa de la tolva'); s.wire([(200,yr+60),(200,yr+60)],'sig'); s.gndw(200,yr+120,10)
 s.text(170,E['GPIO39'][1]+40,'HOPPER_REED',10.5,'end',600,C['sig'])
 s.text(225,yr+148,'imán cerca (tapa cerrada) = 0 V',11)
-sheets.append(('fase-5-dispensado','Fase 5 · Sinfín y reed de la tolva',
+sheets.append(('fase-6-dispensado','Fase 6 · Sinfín y reed de la tolva',
  'El TMC2209 recibe STEP, DIR y EN del ESP32 y mueve el NEMA 17 a 1/8 de paso (MS1 y MS2 a GND). Su potencia sale directamente del riel de 12 V con un condensador de 100 µF pegado al driver; la lógica va a 3,3 V. El reed de la tolva lleva el GPIO39 a GND cuando el imán está cerca.',s))
 
 # ---------- 7. Tapa ----------
@@ -254,19 +254,19 @@ for g,name,x in (('GPIO36','Final CERRADA (KW12)',400),('GPIO5','Final ABIERTA (
     s.vswitch(x,360,420,'NO ↔ COM',1); s.gndw(x,420,10)
     s.text(x,460,name,12,'middle',700)
 s.note(660,330,['Pulsado: el GPIO lee 0 V.','GPIO36 es solo de entrada: necesita los 10 kΩ.','GPIO5 debe estar en alto al arrancar:','los 10 kΩ se encargan.','Al arrancar el motor puede dar un tirón (GPIO14).'],11.5)
-sheets.append(('fase-7-tapa','Fase 7 · Tapa del plato',
+sheets.append(('fase-8-tapa','Fase 8 · Tapa del plato',
  'Cuatro GPIO mueven el 28BYJ-48 a través de la placa ULN2003, alimentada a 5 V. Los dos finales de carrera KW12 llevan su GPIO a GND al pulsarse (contacto NO-COM), con pull-up de 10 kΩ y un condensador de 100 nF contra rebotes.',s))
 
 # ---------- Vista general: señales ----------
 s=S(1180,560,'Señales')
-left=[('RDM6300','lector RFID · fase 2',[('16','RF_RX','TX (divisor)','sig')]),
-      ('HX711','báscula · fase 3',[('32','HX_DT','DT','sig'),('33','HX_SCK','SCK','sig')]),
-      ('Bus I²C','VL53L0X ×2 + DS3231 · fase 4',[('21','SDA','SDA','i2c'),('22','SCL','SCL','i2c'),('18','XSHUT1','XSHUT presencia','sig'),('19','XSHUT2','XSHUT nivel','sig')]),
+left=[('RDM6300','lector RFID · fase 3',[('16','RF_RX','TX (divisor)','sig')]),
+      ('HX711','báscula · fase 4',[('32','HX_DT','DT','sig'),('33','HX_SCK','SCK','sig')]),
+      ('Bus I²C','VL53L0X ×2 + DS3231 · fase 5',[('21','SDA','SDA','i2c'),('22','SCL','SCL','i2c'),('18','XSHUT1','XSHUT presencia','sig'),('19','XSHUT2','XSHUT nivel','sig')]),
       ('Interfaz','LEDs, zumbador, botones · fase 1',[('23','LED_DIN','U1 → LEDs','sig'),('4','BUZ','Q1 → zumbador','sig'),('34','BTN_FEED','botón RACIÓN','sig'),('35','BTN_SET','botón SET','sig')])]
-right=[('TMC2209','sinfín (NEMA 17) · fase 5',[('26','STEP','STEP','sig'),('25','DIR','DIR','sig'),('27','EN','EN','sig')]),
-       ('Reed','tapa de la tolva · fase 5',[('39','HOPPER_REED','reed','sig')]),
-       ('ULN2003','tapa (28BYJ-48) · fase 7',[('13','LID_IN1','IN1','mot'),('17','LID_IN2','IN2','mot'),('14','LID_IN3','IN3','mot'),('15','LID_IN4','IN4','mot')]),
-       ('Finales','de carrera de la tapa · fase 7',[('36','LID_CLOSED','CERRADA','sig'),('5','LID_OPEN','ABIERTA','sig')])]
+right=[('TMC2209','sinfín (NEMA 17) · fase 6',[('26','STEP','STEP','sig'),('25','DIR','DIR','sig'),('27','EN','EN','sig')]),
+       ('Reed','tapa de la tolva · fase 6',[('39','HOPPER_REED','reed','sig')]),
+       ('ULN2003','tapa (28BYJ-48) · fase 8',[('13','LID_IN1','IN1','mot'),('17','LID_IN2','IN2','mot'),('14','LID_IN3','IN3','mot'),('15','LID_IN4','IN4','mot')]),
+       ('Finales','de carrera de la tapa · fase 8',[('36','LID_CLOSED','CERRADA','sig'),('5','LID_OPEN','ABIERTA','sig')])]
 pitch=30; gap=22
 def place(groups):
     rows=[]; y=0
@@ -319,26 +319,26 @@ def load(x,y,t,sub=''):
 node(30,60,150,'Fuente 12 V / 3 A','J1 → F1 → D1 → C1','12v')
 node(260,60,150,'+12V','regleta, cable 20 AWG','12v')
 s.wire([(180,83),(260,83)],'12v',w=3)
-load(490,30,'TMC2209 VM → NEMA 17','~0,7 A al girar · fase 5')
+load(490,30,'TMC2209 VM → NEMA 17','~0,7 A al girar · fase 6')
 s.wire([(410,83),(450,83),(450,50),(490,50)],'12v',w=3)
 node(490,110,150,'Buck 12 → 5 V','5,05 V, ≥3 A','5v')
 s.wire([(450,83),(450,133),(490,133)],'12v',w=3)
 node(700,110,120,'+5V','riel superior de A','5v')
 s.wire([(640,133),(700,133)],'5v',w=3)
-loads5=[('ESP32 pin 5V','solo sin USB · ~250 mA con Wi-Fi'),('ULN2003 + 28BYJ-48','~250 mA al mover · fase 7'),('WS2812B ×3 + 74AHCT125','~60 mA · fase 1'),('Zumbador','~30 mA · fase 1')]
+loads5=[('ESP32 pin 5V','solo sin USB · ~250 mA con Wi-Fi'),('ULN2003 + 28BYJ-48','~250 mA al mover · fase 8'),('WS2812B ×3 + 74AHCT125','~60 mA · fase 1'),('Zumbador','~30 mA · fase 1')]
 for i,(t,sub) in enumerate(loads5):
     y=30+i*52; s.load=None
     load(900,y,t,sub); s.wire([(820,133),(860,133),(860,y+20),(900,y+20)],'5v',w=2.4)
 node(700,250,120,'+5V_RF','filtro L1 + 220 µF','5vrf')
 s.wire([(760,156),(760,250)],'5vrf',w=3)
-load(900,253,'RDM6300','~50 mA · fase 2')
+load(900,253,'RDM6300','~50 mA · fase 3')
 s.wire([(820,273),(900,273)],'5vrf',w=2.4)
 node(490,330,150,'Regulador del ESP32','desde USB o desde 5V','3v3')
 node(700,330,120,'+3V3','riel inferior de B','3v3')
 s.wire([(640,353),(700,353)],'3v3',w=3)
 s.wire([(565,156),(565,330)],'5v',w=2.4,dash=True)
 s.text(575,250,'5V del ESP32',11,weight=600,color=C['5v'])
-loads3=[('HX711','fase 3'),('VL53L0X ×2 + DS3231','fase 4'),('VIO del TMC2209 + pull-ups','fases 1–7')]
+loads3=[('HX711','fase 4'),('VL53L0X ×2 + DS3231','fase 5'),('VIO del TMC2209 + pull-ups','fases 1–8')]
 for i,(t,sub) in enumerate(loads3):
     y=320+i*48
     load(900,y,t,sub); s.wire([(820,353),(860,353),(860,y+20),(900,y+20)],'3v3',w=2.4)

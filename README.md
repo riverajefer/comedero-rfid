@@ -37,6 +37,7 @@ docs/
   fases.md                 Plan del prototipo por fases, con compras y pruebas
   guia/                    Guía de montaje paso a paso de cada fase
   planos/                  Esquemas eléctricos en SVG (general y por fase)
+  carcasa/                 Despiece de la carcasa de cartón (SVG) y vista 3D
   hardware/
     bom.csv                Lista de materiales con precio aproximado
     pines.md               Mapa de pines del ESP32
@@ -50,13 +51,14 @@ docs/
 cad/                       Modelos paramétricos (pendiente)
 firmware/                  Firmware del ESP32: un entorno PlatformIO por fase
 tools/planos/              Generador de los esquemas SVG
+tools/carcasa/             Modelo de la carcasa de cartón y generador del despiece y la vista 3D
 ```
 
-Los archivos de `docs/visuales/` se abren directamente en el navegador (necesitan internet para cargar three.js).
+Los archivos de `docs/visuales/` y `docs/carcasa/visor-3d.html` se abren directamente en el navegador (necesitan internet para cargar three.js).
 
 ## Próximos pasos
 
-El prototipo (carcasa de cartón paja, electrónica en protoboard) se monta en 7 fases, de la alimentación a la tapa del plato. Ver [docs/fases.md](docs/fases.md) y la [guía paso a paso](docs/guia/README.md).
+El prototipo (carcasa de cartón paja, electrónica en protoboard) se monta en 8 fases: alimentación, carcasa de cartón, lector, báscula, sensores, dispensado, Wi-Fi y, al final, la tapa del plato. Ver [docs/fases.md](docs/fases.md) y la [guía paso a paso](docs/guia/README.md).
 
 ## Seguridad
 

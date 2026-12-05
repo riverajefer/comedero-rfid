@@ -1,107 +1,82 @@
-// Fase 3: báscula con celda de carga y HX711.
-// Comandos por consola (escribe y pulsa Enter):
-//   t          tara (plato vacío)
-//   c 100      calibrar con una masa conocida de 100 g puesta en el plato
-//   d          empezar / parar la prueba de deriva (mín. y máx. cada minuto)
-// El botón SET (pulsación corta) también hace la tara.
+// Fase 3: lector RFID RDM6300.
+// - Muestra cada chapita leída y si está autorizada.
+// - Alta: mantén SET pulsado y acerca la chapita.
+// - Comandos por consola: l = listar, b = borrar todas, e = estadísticas.
 #include <Arduino.h>
-#include <HX711.h>
-#include <Preferences.h>
 #include "pines.h"
 #include "boton.h"
 #include "interfaz.h"
+#include "rdm6300.h"
+#include "chapitas.h"
 
-HX711 bascula;
-Preferences prefs;
+Rdm6300 lector(Serial2);
+Chapitas chapitas;
 Boton btnSet(PIN_BTN_SET);
 
-float factor = 420.0f;   // cuentas por gramo; se sobrescribe al calibrar
-long offset = 0;
+uint32_t lecturas = 0, autorizadas = 0, rechazadas = 0;
+uint32_t apagarLedEn = 0;
 
-bool deriva = false;
-float derivaMin = 1e9, derivaMax = -1e9;
-uint32_t derivaInicio = 0, derivaUltimo = 0;
-
-void tara() {
-  Serial.println("Tara... no toques el plato.");
-  bascula.tare(20);
-  offset = bascula.get_offset();
-  prefs.putLong("offset", offset);
-  Serial.println("Tara hecha.");
-  interfaz::pitido(50);
-}
-
-void calibrar(float gramos) {
-  if (gramos <= 0) { Serial.println("Uso: c 100  (masa en gramos)"); return; }
-  Serial.printf("Calibrando con %.1f g... no toques el plato.\n", gramos);
-  long bruto = bascula.read_average(20) - bascula.get_offset();
-  if (labs(bruto) < 1000) { Serial.println("La lectura casi no cambió. ¿Pusiste la masa? ¿Está bien cableada la celda?"); return; }
-  factor = bruto / gramos;
-  bascula.set_scale(factor);
-  prefs.putFloat("factor", factor);
-  Serial.printf("Factor guardado: %.3f cuentas/g\n", factor);
-  interfaz::pitido(50, 2);
-}
-
-String linea;
-
-void comando(const String& l) {
-  if (l == "t") tara();
-  else if (l.startsWith("c")) calibrar(l.substring(1).toFloat());
-  else if (l == "d") {
-    deriva = !deriva;
-    derivaMin = 1e9; derivaMax = -1e9;
-    derivaInicio = derivaUltimo = millis();
-    Serial.println(deriva ? "Prueba de deriva iniciada. Deja el plato quieto una hora." : "Prueba de deriva parada.");
-  } else if (l.length()) Serial.println("Comandos: t | c <gramos> | d");
+void listar() {
+  Serial.printf("Chapitas autorizadas: %d\n", chapitas.cantidad());
+  for (int i = 0; i < chapitas.cantidad(); i++)
+    Serial.printf("  %d. %s\n", i + 1, Rdm6300::aTexto(chapitas.en(i)).c_str());
 }
 
 void setup() {
   Serial.begin(115200);
   delay(300);
   Serial.println();
-  Serial.println("== Fase 3: báscula ==");
+  Serial.println("== Fase 3: lector RFID ==");
   interfaz::begin();
   btnSet.begin();
-  prefs.begin("bascula", false);
-  factor = prefs.getFloat("factor", factor);
-
-  bascula.begin(PIN_HX_DT, PIN_HX_SCK);
-  if (!bascula.wait_ready_timeout(1000)) {
-    Serial.println("ERROR: el HX711 no responde. Revisa VCC, DT (GPIO32) y SCK (GPIO33).");
-    interfaz::color(interfaz::ROJO);
-  }
-  bascula.set_scale(factor);
-  if (prefs.isKey("offset")) bascula.set_offset(prefs.getLong("offset"));
-  else tara();
-  Serial.printf("Factor: %.3f cuentas/g\n", factor);
-  Serial.println("Comandos: t = tara | c <gramos> = calibrar | d = deriva");
+  chapitas.begin();
+  lector.begin(PIN_RF_RX);
+  listar();
+  Serial.println("Acerca una chapita. Para darla de alta, mantén SET pulsado mientras la acercas.");
 }
-
-uint32_t ultimaLectura = 0;
 
 void loop() {
   btnSet.actualizar();
-  if (btnSet.pulsacionCorta()) tara();
 
-  while (Serial.available()) {
+  // Comandos por consola
+  if (Serial.available()) {
     char c = Serial.read();
-    if (c == '\n' || c == '\r') { linea.trim(); comando(linea); linea = ""; }
-    else linea += c;
+    if (c == 'l') listar();
+    else if (c == 'b') { chapitas.borrarTodas(); Serial.println("Lista borrada."); }
+    else if (c == 'e') Serial.printf("Lecturas: %lu  autorizadas: %lu  rechazadas: %lu  tramas con error: %lu\n",
+                                     (unsigned long)lecturas, (unsigned long)autorizadas,
+                                     (unsigned long)rechazadas, (unsigned long)lector.errores());
   }
 
-  if (millis() - ultimaLectura >= 500 && bascula.is_ready()) {
-    ultimaLectura = millis();
-    float g = bascula.get_units(5);
-    Serial.printf("%8.1f g\n", g);
-    if (deriva) {
-      derivaMin = min(derivaMin, g);
-      derivaMax = max(derivaMax, g);
-      if (millis() - derivaUltimo >= 60000) {
-        derivaUltimo = millis();
-        Serial.printf("[deriva] %lu min: mín %.1f g, máx %.1f g, diferencia %.1f g\n",
-                      (unsigned long)((millis() - derivaInicio) / 60000), derivaMin, derivaMax, derivaMax - derivaMin);
-      }
+  // Mientras SET está pulsado, LEDs en azul (modo alta).
+  static bool modoAlta = false;
+  if (btnSet.pulsado() != modoAlta) {
+    modoAlta = btnSet.pulsado();
+    interfaz::color(modoAlta ? interfaz::AZUL : interfaz::APAGADO);
+  }
+
+  uint64_t tag;
+  if (lector.leer(tag)) {
+    lecturas++;
+    String txt = Rdm6300::aTexto(tag);
+    if (btnSet.pulsado()) {
+      if (chapitas.agregar(tag)) { Serial.printf("ALTA: %s\n", txt.c_str()); interfaz::pitido(60, 3); }
+      else Serial.printf("No se dio de alta %s (ya estaba o la lista está llena)\n", txt.c_str());
+    } else if (chapitas.autorizada(tag)) {
+      autorizadas++;
+      Serial.printf("[%8lu ms] %s  AUTORIZADA\n", (unsigned long)millis(), txt.c_str());
+      interfaz::color(interfaz::VERDE);
+      interfaz::pitido(60);
+    } else {
+      rechazadas++;
+      Serial.printf("[%8lu ms] %s  no autorizada\n", (unsigned long)millis(), txt.c_str());
+      interfaz::color(interfaz::ROJO);
     }
+    apagarLedEn = millis() + 1500;
+  }
+
+  if (apagarLedEn && millis() > apagarLedEn && !btnSet.pulsado()) {
+    interfaz::color(interfaz::APAGADO);
+    apagarLedEn = 0;
   }
 }

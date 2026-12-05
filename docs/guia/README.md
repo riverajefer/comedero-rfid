@@ -1,16 +1,17 @@
 # Guía de montaje paso a paso
 
-Esta guía desarrolla el [plan por fases](../fases.md) con el detalle necesario para montar cada fase sin tener que buscar nada más: qué comprar, cómo cablear la protoboard pin por pin, cómo armar la carcasa de cartón, qué firmware cargar y qué comprobar antes de pasar a la siguiente.
+Esta guía desarrolla el [plan por fases](../fases.md) con el detalle necesario para montar cada fase sin tener que buscar nada más: qué comprar, cómo cablear la protoboard pin por pin, cómo armar la carcasa de cartón (fase 2), qué firmware cargar y qué comprobar antes de pasar a la siguiente.
 
 | Fase | Guía | Firmware |
 | --- | --- | --- |
 | 1 | [Alimentación, ESP32 e interfaz](fase-1.md) | `fase1` |
-| 2 | [Lector RFID](fase-2.md) | `fase2` |
-| 3 | [Báscula](fase-3.md) | `fase3` |
-| 4 | [Presencia, nivel de tolva y hora](fase-4.md) | `fase4` |
-| 5 | [Dispensado](fase-5.md) | `fase5` |
-| 6 | [Wi-Fi, horario y registro](fase-6.md) | `fase6` |
-| 7 | [Tapa del plato](fase-7.md) | `fase7_tapa` y `fase7` |
+| 2 | [Carcasa de cartón](fase-2.md) | — |
+| 3 | [Lector RFID](fase-3.md) | `fase3` |
+| 4 | [Báscula](fase-4.md) | `fase4` |
+| 5 | [Presencia, nivel de tolva y hora](fase-5.md) | `fase5` |
+| 6 | [Dispensado](fase-6.md) | `fase6` |
+| 7 | [Wi-Fi, horario y registro](fase-7.md) | `fase7` |
+| 8 | [Tapa del plato](fase-8.md) | `fase8_tapa` y `fase8` |
 
 Cada fase se monta sobre la anterior: no desarmes nada al terminar una fase.
 
@@ -80,34 +81,19 @@ Es el mismo de [pines.md](../hardware/pines.md) y del firmware ([pines.h](../../
 | Fase | GPIO que se ocupan |
 | --- | --- |
 | 1 | 23 (LEDs), 4 (zumbador), 34 (botón RACIÓN), 35 (botón SET) |
-| 2 | 16 (RDM6300) |
-| 3 | 32, 33 (HX711) |
-| 4 | 21, 22 (I²C), 18, 19 (XSHUT) |
-| 5 | 26, 25, 27 (TMC2209), 39 (reed de la tolva) |
-| 7 | 13, 17, 14, 15 (ULN2003), 36, 5 (finales de carrera) |
+| 3 | 16 (RDM6300) |
+| 4 | 32, 33 (HX711) |
+| 5 | 21, 22 (I²C), 18, 19 (XSHUT) |
+| 6 | 26, 25, 27 (TMC2209), 39 (reed de la tolva) |
+| 8 | 13, 17, 14, 15 (ULN2003), 36, 5 (finales de carrera) |
 
 ## Medidas de la carcasa
 
-La carcasa de cartón sigue las medidas del diseño impreso para que luego se pueda pasar a PETG sin cambiar nada:
+La carcasa entera se arma en la [fase 2](fase-2.md), con planos de despiece a tamaño real y una vista 3D. Medidas generales:
 
-```
-          vista lateral                          vista superior
-                ┌──────┐  ← tolva (sobre la torre)    ┌──────────────┐
-                │      │                              │    torre     │ 150
-           ┌────┴──────┤                              │ 180 de ancho │
-           │   torre   │  350 de alto                 ├──────────────┤
-  marco ┌─┐│           │                              │   ( plato )  │
-  en U  │ └┤  ( plato )│                              │   Ø144 mm    │
-   ┌────┴──┴───────────┤ ← base 50 de alto            └──────────────┘
-   └───────────────────┘                                   240
-         300 de fondo
-```
-
-- Base: 240 × 300 × 50 mm.
-- Plato de cerámica Ø144 mm, en la mitad delantera de la base.
-- Marco en U alrededor del plato: 182 × 85 × 160 mm, con paredes laterales que suben 30 mm sobre el borde del plato y un borde delantero de 45 mm donde va la antena.
-- Torre: 180 × 150 mm de planta y 350 mm de alto, sobre la mitad trasera de la base.
-- Tolva: 160 × 140 mm arriba, 50 × 40 mm abajo, 145 mm de alto, dentro de la parte alta de la torre.
-- Altura total, unos 408 mm.
-
-Para el cartón paja: corta siempre con regla metálica y varias pasadas suaves; dobla marcando antes la línea con el lomo del cúter; refuerza las esquinas con tiras de cartón en L pegadas con silicona.
+- Base: 240 × 300 × 50 mm, con fondo desmontable donde van la electrónica y la báscula.
+- Plato de cerámica Ø144 mm, sobre una plataforma de Ø156 que asoma por un hueco de Ø160 con su centro a 95 mm del borde delantero.
+- Marco en U alrededor del plato: 182 mm de ancho, 174 de fondo y 80 de alto (30 por encima del borde del plato), con un borde delantero de 45 mm donde va la antena.
+- Torre: 180 × 130 mm de planta y 350 mm de alto, con su cara delantera a 180 mm del borde delantero de la base. Sobresale 10 mm por detrás.
+- Tolva: boca de 160 × 110 mm, salida de 50 × 40 mm y 200 mm de alto (unos 1,7 L), colgada en lo alto de la torre.
+- Altura total, unos 415 mm.

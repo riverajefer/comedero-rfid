@@ -1,4 +1,4 @@
-// Firmware completo del comedero (fases 6 y 7). Estado compartido entre archivos.
+// Firmware completo del comedero (fases 7 y 8). Estado compartido entre archivos.
 #pragma once
 #include <Arduino.h>
 #include "chapitas.h"

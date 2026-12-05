@@ -1,4 +1,4 @@
-// Báscula HX711 con la calibración guardada en la fase 3.
+// Báscula HX711 con la calibración guardada en la fase 4.
 #pragma once
 #include <HX711.h>
 #include <Preferences.h>

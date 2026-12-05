@@ -4,8 +4,8 @@ import os, sys
 here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, here)
 import sheets
-order = ['general-alimentacion', 'general-senales', 'fase-1-alimentacion', 'fase-1-interfaz', 'fase-2-rfid',
-         'fase-3-bascula', 'fase-4-i2c', 'fase-5-dispensado', 'fase-7-tapa']
+order = ['general-alimentacion', 'general-senales', 'fase-1-alimentacion', 'fase-1-interfaz', 'fase-3-rfid',
+         'fase-4-bascula', 'fase-5-i2c', 'fase-6-dispensado', 'fase-8-tapa']
 D = {sid: (t, c, s) for sid, t, c, s in sheets.sheets}
 out = os.path.join(here, '..', '..', 'docs', 'planos')
 os.makedirs(out, exist_ok=True)

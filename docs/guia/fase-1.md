@@ -16,7 +16,7 @@
 | Buck 12→5 V, ≥3 A (MP1584EN o LM2596) | 1 | 2,00 | El LM2596 es más grande pero más fácil de soldar |
 | Fusible PTC 2 A (rearmable) | 1 | 0,20 | |
 | Diodo Schottky 1N5822 | 1 | 0,20 | |
-| Bobina 10 µH | 1 | 0,30 | Para el filtro del lector (fase 2), se monta ya |
+| Bobina 10 µH | 1 | 0,30 | Para el filtro del lector (fase 3), se monta ya |
 | Condensadores: 470 µF/25 V ×2, 100 µF/25 V, 220 µF/10 V, 100 nF ×10 | lote | 2,00 | |
 | Resistencias: 330 Ω, 1k ×2, 4,7k ×2, 10k ×7, 20k | lote | 1,50 | |
 | Cable 20 AWG (rojo y negro), 22 AWG, termoencogible | lote | 4,00 | |
@@ -47,7 +47,7 @@ Fuente ─► Jack J1 ─(+)─► PTC F1 ─► 1N5822 D1 ─► nodo +12V ─�
 3. A continuación del PTC, suelda el diodo 1N5822 D1: el **ánodo** (sin franja) hacia el PTC y el **cátodo** (franja gris) hacia la salida. Termoencogible.
 4. Lleva la salida del diodo a una regleta: esa es la regleta **+12V**. El cable negro va a otra regleta: **GND**.
 5. Pon C1 (470 µF/25 V) entre las dos regletas: pata larga (+) en +12V, franja (−) en GND.
-6. Desde la regleta +12V sale un cable rojo de 20 AWG a la entrada IN+ del buck, y desde GND un cable negro a IN−. En la fase 5 saldrá otro par hacia el TMC2209.
+6. Desde la regleta +12V sale un cable rojo de 20 AWG a la entrada IN+ del buck, y desde GND un cable negro a IN−. En la fase 6 saldrá otro par hacia el TMC2209.
 
 **Comprobación:** enchufa la fuente. Entre las regletas debe haber unos 11,6–11,8 V (12 V menos la caída del diodo). Desenchufa.
 
@@ -63,7 +63,7 @@ Fuente ─► Jack J1 ─(+)─► PTC F1 ─► 1N5822 D1 ─► nodo +12V ─�
 
 ## 4. Filtro del lector (+5V_RF)
 
-Se monta ahora para dejar la zona de potencia terminada; se usa en la fase 2.
+Se monta ahora para dejar la zona de potencia terminada; se usa en la fase 3.
 
 ```
 +5V ─► bobina 10 µH ─► nodo +5V_RF ─┬─ 220 µF (+) ─ GND
@@ -134,9 +134,9 @@ Los GPIO34 y 35 son solo de entrada y no tienen pull-up interno: hace falta una 
 
 Sin pulsar, el GPIO lee 3,3 V (alto); pulsado, 0 V (bajo).
 
-## 9. Cartón
+## 9. Bandeja de cartón
 
-En esta fase solo hace falta la **bandeja de electrónica**: el rectángulo de cartón paja donde pegaste las protoboards, con las regletas de 12 V y el buck fijados con cinta doble faz. Deja un margen de 2 cm alrededor. Más adelante se mete en la base del comedero.
+En esta fase solo hace falta la **bandeja de electrónica**: el rectángulo de cartón paja donde pegaste las protoboards, con las regletas de 12 V y el buck fijados con cinta doble faz. Hazla de 230 × 125 mm: es la medida que cabe en la base. En la [fase 2](fase-2.md) se pega sobre el fondo desmontable de la base, al armar la carcasa.
 
 ## 10. Firmware
 

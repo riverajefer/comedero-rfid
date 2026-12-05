@@ -1,101 +1,83 @@
-# Fase 3. Báscula
+# Fase 3. Lector RFID
 
 [← Fase 2](fase-2.md) · [Índice](README.md) · [Fase 4 →](fase-4.md)
 
-**Objetivo:** pesar lo que hay en el plato con ±2 g de precisión, que es lo que necesita el dispensado.
+**Objetivo:** reconocer la chapita del collar a la distancia real a la que cuelga cuando el gato come, y rechazar cualquier otra.
 
-**Tiempo estimado:** una tarde.
+**Tiempo estimado:** una tarde para el montaje, y unos días para que el gato se acostumbre al collar.
 
 ## 1. Compras
 
 | Componente | Cant. | USD aprox. | Nota |
 | --- | --- | --- | --- |
-| Celda de carga de barra 1 kg + módulo HX711 | 1 | 3,00 | Suelen venderse juntos |
-| Tornillos M4 o M5 para la celda | 2 | 0,40 | Según los agujeros de tu celda (mídelos) |
-| Tornillos M3 + tuercas (surtido) | lote | 4,00 | |
-| Trozo de MDF o contrachapado de 3–5 mm, unos 200 × 80 mm | 1 | — | Cualquier retal sirve |
-| Dos espaciadores de 5 mm (arandelas o tuercas) | 2 | — | |
+| RDM6300 125 kHz con su antena | 1 | 3,00 | Comprueba que diga 125 kHz y EM4100 |
+| Chapita EM4100 de collar, Ø25–30 mm | 2 | 1,00 | Una de repuesto; sirve para probar el rechazo |
+| Collar con cierre de seguridad (breakaway) | 1 | 5,00 | Se abre solo si el gato se engancha |
 
-## 2. Cómo va montada la celda
+Las resistencias de 10k y 20k ya venían en el lote de la fase 1.
 
-La celda trabaja en voladizo: un extremo fijo a la base y el otro sosteniendo la plataforma del plato. La flecha grabada en la celda indica el sentido de la fuerza: debe apuntar hacia abajo.
+## 2. Pídele al gato que use el collar
+
+Empieza ya, mientras montas: ponle el collar con la chapita unos días antes de probar. Si al principio lo rechaza, déjaselo ratos cortos y ve alargándolos.
+
+## 3. Prueba en banco (antes de montar nada en cartón)
+
+![Esquema del lector RFID](../planos/fase-3-rfid.svg)
+
+*Esquema: [fase-3-rfid.svg](../planos/fase-3-rfid.svg). Todos los planos en [docs/planos](../planos/README.md).*
+
+1. Suelda los pines al RDM6300 si vienen sueltos y conecta la antena a los pines ANT1/ANT2 (no tienen polaridad).
+2. Pon el RDM6300 en la protoboard A, cerca de la tira +5V_RF y lejos del buck.
+
+| Pin del RDM6300 | Va a |
+| --- | --- |
+| +5V | tira **+5V_RF** (no al riel +5V general) |
+| GND | GND |
+| TX | resistencia 10k → **GPIO16** |
+| GPIO16 | resistencia 20k → GND |
+| RX | sin conectar |
+| ANT1, ANT2 | antena del kit, cable de 15 cm como máximo |
+
+El divisor 10k/20k baja los 5 V del TX a 3,3 V, que es lo máximo que aguanta el ESP32.
+
+3. Carga el entorno **`env:fase3`** (código en [firmware/src/fase3/main.cpp](../../firmware/src/fase3/main.cpp)) y abre el monitor serie.
+4. Acerca la chapita a la antena. Debe aparecer algo como:
 
 ```
-         plataforma del plato
-    ════════════════════════════
-                    ┃ espaciador
-    ┏━━━━━━━━━━━━━━━┻━━━━━━━━━━━┓  ← celda (la flecha hacia abajo)
-    ┗━━━━━━━┳━━━━━━━━━━━━━━━━━━━┛
-            ┃ espaciador
-    ════════════════  ← tabla de MDF pegada a la base
+[   12034 ms] 0F00A1B2C3  no autorizada
 ```
 
-- Cada extremo se atornilla por **sus dos agujeros del mismo lado**: los del extremo fijo a la tabla, los del extremo libre a la plataforma.
-- Los espaciadores dejan aire por encima y por debajo de la celda: la celda tiene que poder doblarse un poco en el centro.
-- Nada puede tocar la plataforma salvo la celda.
+5. Dala de alta: **mantén pulsado SET** (los LED se ponen azules) y acércala. Suena un triple pitido y sale `ALTA: 0F00A1B2C3`. Suelta SET.
+6. Acércala otra vez: ahora sale `AUTORIZADA`, LED verde y un pitido.
+7. Mide la distancia máxima de lectura con una regla, acercando la chapita de frente desde lejos. Apúntala. Lo normal está entre 3 y 5 cm.
+8. Pasa la segunda chapita sin darla de alta: debe salir `no autorizada` y LED rojo.
 
-## 3. Montaje mecánico
+Comandos de consola: `l` lista las chapitas autorizadas, `b` las borra todas, `e` muestra estadísticas (lecturas, rechazos y tramas con error).
 
-1. **Tabla de la celda:** pega el retal de MDF en el fondo de la base, bajo el plato, con silicona abundante. El cartón solo se dobla y falsea la lectura; el MDF da un apoyo firme.
-2. Atornilla el extremo fijo de la celda a la tabla, con un espaciador debajo, de modo que la celda quede centrada bajo el plato.
-3. **Plataforma del plato:** corta dos discos de cartón paja de Ø156 mm y pégalos entre sí con las ondas cruzadas (más rígido). Atorníllalos al extremo libre de la celda con un espaciador entre medias.
-4. **Hueco en la base:** corta en la tapa de la base un círculo de Ø160 mm donde estaba marcado el plato. La plataforma debe quedar a ras de la tapa y con unos 2 mm de holgura alrededor.
-5. Mueve la plataforma con el dedo: debe bajar un poco y volver, sin rozar el borde del hueco ni el marco en U.
-6. Comprueba que la antena sigue a la misma altura respecto al plato que en la fase 2.
+Si la distancia es menor de 2 cm, mira «Si algo falla» antes de seguir.
 
-## 4. Cableado
+## 4. Antena en el marco
 
-![Esquema de la báscula](../planos/fase-3-bascula.svg)
+La base y el marco en U ya están armados desde la [fase 2](fase-2.md). Aquí solo se coloca la antena.
 
-*Esquema: [fase-3-bascula.svg](../planos/fase-3-bascula.svg). Todos los planos en [docs/planos](../planos/README.md).*
+1. Pega la antena **vertical** por dentro del borde delantero (del lado del plato), centrada de lado a lado y con su centro a unos 25 mm sobre la base.
+2. Nada metálico a menos de 5 cm de la antena: ni tornillos, ni grapas, ni papel de aluminio.
+3. Pasa el cable de la antena por el agujero de Ø6 que dejaste en la base, justo detrás del borde delantero, hasta el RDM6300, que va en la protoboard dentro de la base. Si tienes que alargarlo, no superes 15 cm en total y trenza los dos hilos.
 
-Pon el HX711 en la protoboard B (zona de 3,3 V).
+## 5. Prueba en el marco
 
-| Desde | Hasta |
-| --- | --- |
-| HX711 VCC | +3V3 |
-| HX711 GND | GND |
-| HX711 DT (DOUT) | GPIO32 |
-| HX711 SCK (PD_SCK) | GPIO33 |
-| Celda, cable rojo | HX711 E+ |
-| Celda, cable negro | HX711 E− |
-| Celda, cable blanco | HX711 A− |
-| Celda, cable verde | HX711 A+ |
+1. Con el plato puesto, cuelga la chapita de un hilo a la altura a la que la lleva tu gato cuando come (mídelo con el collar puesto y la cabeza agachada; suelen ser 2–4 cm por delante del borde del plato).
+2. Mueve la chapita de lado a lado y a distintas alturas: anota dónde deja de leer.
+3. Ahora prueba con el gato: pon algo de comida en el plato y deja que coma 10 veces (puede ser a lo largo de un par de días). Con el monitor serie abierto, anota cuántas visitas leyeron la chapita y cuánto tardó desde que metió la cabeza.
 
-Los colores son los habituales, pero algunos fabricantes los cambian. Si al poner peso la lectura baja en vez de subir, intercambia A+ y A−.
+## 6. Comprobaciones
 
-Un 100 nF entre VCC y GND del HX711, cerca del módulo.
-
-## 5. Firmware
-
-Carga **`env:fase3`** (código en [firmware/src/fase3/main.cpp](../../firmware/src/fase3/main.cpp)) y abre el monitor serie. Al arrancar hace la tara sola si es la primera vez; luego muestra el peso dos veces por segundo.
-
-| Comando | Qué hace |
-| --- | --- |
-| `t` | Tara (con el plato vacío puesto) |
-| `c 100` | Calibra con una masa conocida de 100 g puesta en el plato |
-| `d` | Empieza o para la prueba de deriva |
-| Botón SET | Tara |
-
-La calibración y la tara se guardan en la memoria del ESP32: no se pierden al apagar y las usan las fases siguientes.
-
-## 6. Calibración
-
-1. Pon el plato vacío sobre la plataforma y espera a que la lectura se estabilice.
-2. Escribe `t` y Enter. Debe marcar 0,0 g (±0,5).
-3. Pon una masa conocida. Lo más fácil: un vaso con **100 ml de agua** medidos con una jeringa o una jarra medidora (100 ml = 100 g), o un paquete cerrado con el peso impreso. Tara antes el vaso vacío si usas agua.
-4. Escribe `c 100` (o los gramos de tu masa) y Enter. Sale el factor guardado.
-5. Quita la masa: debe volver a 0 g.
-
-## 7. Comprobaciones
-
-- [ ] Con el plato vacío marca 0 g (±1).
-- [ ] Con la masa de calibración marca su peso (±1 g).
-- [ ] Prueba con otras masas (un móvil, una taza con agua) pesadas antes en una báscula de cocina: diferencia ≤2 g hasta 500 g.
-- [ ] Empuja el borde del plato hacia un lado y suelta: vuelve al mismo valor (±1 g). Si no, algo roza.
-- [ ] Pon el plato con un peso en el centro y luego en el borde: la diferencia es ≤2 g.
-- [ ] Prueba de deriva: escribe `d` y deja el plato quieto una hora. Cada minuto sale el mínimo y el máximo; al cabo de la hora la diferencia debe ser ≤2 g.
-- [ ] Tras desenchufar y volver a enchufar, el peso sigue bien sin calibrar de nuevo.
+- [ ] La chapita se lee a 3 cm o más de la antena en banco.
+- [ ] En el marco, se lee en toda la zona donde cuelga el collar cuando el gato come.
+- [ ] Con el gato, lee en al menos 9 de cada 10 visitas.
+- [ ] La lectura llega en menos de 2 s desde que el gato mete la cabeza.
+- [ ] La chapita no dada de alta sale siempre `no autorizada`.
+- [ ] Tras desenchufar y volver a enchufar, la chapita sigue autorizada (comando `l`).
 
 **La fase está terminada** cuando todas las casillas están marcadas.
 
@@ -103,9 +85,8 @@ La calibración y la tara se guardan en la memoria del ESP32: no se pierden al a
 
 | Síntoma | Causa probable |
 | --- | --- |
-| `ERROR: el HX711 no responde` | VCC, DT o SCK mal conectados |
-| La lectura salta de un valor a otro sin parar | Cables de la celda sueltos, o la celda sin espaciadores (tocando la tabla) |
-| Al poner peso baja en vez de subir | A+ y A− intercambiados (o la flecha de la celda hacia arriba) |
-| `La lectura casi no cambió` al calibrar | La celda no está recibiendo la carga: algo sostiene la plataforma |
-| La lectura cambia mucho según dónde pongas el peso | La plataforma flexiona: añade otro disco de cartón o usa un disco de MDF |
-| Deriva lenta durante la primera media hora | Normal mientras se calienta; espera 30 min después de enchufar y repite |
+| No sale nada en la consola | TX no llega a GPIO16, divisor mal puesto, o el lector sin tensión en +5V_RF |
+| Sale `tramas con error` alto en `e` | Ruido: comprueba que el RDM6300 va a +5V_RF y no a +5V, y que GND es común |
+| Lee a menos de 2 cm | Metal cerca de la antena, cable de antena largo, o alimentación con rizado. Prueba a alimentarlo un momento con un cargador USB de 5 V aparte: si mejora, el problema es el buck |
+| Lee en banco pero no en el marco | La antena queda tapada por el plato o inclinada: debe estar vertical y la chapita pasar de frente |
+| Lee bien la chapita en la mano pero no en el gato | La chapita cuelga de lado o detrás del cuello: prueba con otra anilla o un collar más ajustado |

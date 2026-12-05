@@ -1,4 +1,4 @@
-// Fase 7, paso 1: prueba de la tapa sola.
+// Fase 8, paso 1: prueba de la tapa sola.
 // Comandos por consola (escribe y pulsa Enter):
 //   a        abrir
 //   c        cerrar (vuelve a abrir si el sensor de presencia detecta algo)
@@ -71,7 +71,7 @@ void setup() {
   Serial.begin(115200);
   delay(300);
   Serial.println();
-  Serial.println("== Fase 7: prueba de la tapa ==");
+  Serial.println("== Fase 8: prueba de la tapa ==");
   interfaz::begin();
   tapa::begin();
   hayToF = sensores::begin() & 1;

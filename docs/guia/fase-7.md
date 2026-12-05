@@ -1,142 +1,131 @@
-# Fase 7. Tapa del plato
+# Fase 7. Wi-Fi, horario y registro
 
-[← Fase 6](fase-6.md) · [Índice](README.md)
+[← Fase 6](fase-6.md) · [Índice](README.md) · [Fase 8 →](fase-8.md)
 
-**Objetivo:** que el plato solo quede abierto para el gato autorizado. La tapa se retira hacia atrás al reconocerlo y cierra despacio cuando se va; si al cerrar detecta algo, vuelve a abrir.
+**Objetivo:** unir todo en el ciclo completo del comedero (todavía sin tapa) y poder verlo y configurarlo desde el móvil.
 
-**Tiempo estimado:** un fin de semana para la mecánica, y una o dos semanas de acostumbramiento del gato.
+**Tiempo estimado:** una tarde para ponerlo en marcha y 3 días de prueba con el gato.
 
-## 1. Decide la transmisión antes de comprar
+## 1. Compras
 
-En el diseño, la tapa lleva una cremallera impresa y el motor un piñón impreso de 32 dientes. Para el prototipo:
+Ninguna. Esta fase es solo firmware.
 
-| Opción | Qué hace falta | Comentario |
-| --- | --- | --- |
-| **A. Imprimir el piñón y la tapa con cremallera (P06)** (recomendada) | Impresora o servicio de impresión; el PETG ya está comprado | Es el mecanismo final: lo que ajustes ahora sirve después |
-| B. Hilo y carrete | Un carrete de cartón o plástico en el eje del motor, hilo de nailon y una polea o clavo liso al otro extremo | El hilo forma un lazo cerrado unido a la tapa por delante y por detrás, con dos o tres vueltas al carrete. Barato, pero hay que tensarlo bien |
+## 2. Qué hace el firmware completo
 
-El firmware sirve para las dos: mueve el motor hasta que pulsa un final de carrera.
+El código está en [firmware/src/comedero/](../../firmware/src/comedero/). Es el mismo para las fases 7 y 8; en la fase 7 se compila sin la tapa.
 
-**Sobre la fuerza:** el 28BYJ-48 tiene muy poco par. Con un piñón de 32 mm empuja con menos de 2 N, menos que el peso de un vaso de agua. Esa debilidad es parte de la seguridad: no conviene cambiarlo por un motor más fuerte.
+**El ciclo de una visita**
 
-## 2. Compras
+1. **Reposo.** El sensor de presencia vigila el plato. El lector RFID se ignora.
+2. **Lectura.** Llega el gato: se escucha el lector mientras siga delante.
+   - Chapita no autorizada: se registra el intento y se sigue escuchando.
+   - Se va sin que se lea nada: se registra «visita sin lectura».
+3. **Chapita autorizada:** pitido corto. Si hay gramos pendientes del horario, se dispensan.
+4. **Comiendo.** Se guarda el peso del plato. Si aparece otra chapita, se registra.
+5. **Se va el gato** (5 s sin presencia): se calcula cuánto comió (peso al empezar menos peso al terminar) y se registra la visita.
 
-| Componente | Cant. | USD aprox. | Nota |
-| --- | --- | --- | --- |
-| Motor 28BYJ-48 de 5 V | 1 | 2,50 | |
-| Placa ULN2003 | 1 | 1,00 | Suele venir con el motor |
-| Final de carrera KW12 con rodillo | 2 | 1,00 | |
-| Transmisión según la opción elegida | 1 | por definir | |
-| Lámina para la tapa: plástico corrugado, polipropileno de 2–3 mm o cartón paja doble plastificado | 1 | — | 150 × 160 mm |
-| Perfil en U de aluminio o plástico de 10 mm, 2 tramos de 300 mm | 2 | — | Opcional; si no, guías de cartón |
+**El horario**
 
-## 3. Cableado
+- Hasta 6 raciones al día, cada una con hora, gramos y si está activa. Al principio vienen 7:00 y 18:00 con 25 g.
+- Cuando llega la hora de una ración, sus gramos quedan **pendientes**. Se sirven en la siguiente visita del gato autorizado. Si se acumulan varias, el tope es 100 g.
+- Lo pendiente se guarda en memoria: no se pierde con un corte de luz.
 
-![Esquema de la tapa](../planos/fase-7-tapa.svg)
+**La hora**
 
-*Esquema: [fase-7-tapa.svg](../planos/fase-7-tapa.svg). Todos los planos en [docs/planos](../planos/README.md).*
+- Se sincroniza por internet (NTP) en cuanto hay Wi-Fi, y entonces se copia al DS3231.
+- Al arrancar sin Wi-Fi se toma del DS3231. Sin Wi-Fi ni DS3231 no hay hora y el horario no se cumple (la página lo avisa).
+- La zona horaria es Colombia (UTC−5). Si cambia, edita `ZONA_HORARIA` en `src/comedero/comedero.h`.
 
-| Desde | Hasta |
+**El registro**
+
+Cada evento se guarda en la memoria del ESP32 en un archivo CSV: fecha, evento, chapita, gramos servidos, gramos comidos y detalle. A los 100 KB se archiva el anterior y se empieza uno nuevo. Eventos posibles: `arranque`, `racion_programada`, `dispensado`, `fallo_dispensado`, `visita`, `visita_sin_lectura`, `chapita_rechazada`, `otra_chapita_comiendo`, `alta_chapita`, `baja_chapita`, `tara`, `horario_cambiado`, `tolva_baja` (y en la fase 8 `fallo_tapa` y `tapa_reabre`).
+
+**Los LED**
+
+| LED | Significado |
 | --- | --- |
-| ULN2003 IN1 | **GPIO13** |
-| ULN2003 IN2 | **GPIO17** |
-| ULN2003 IN3 | **GPIO14** |
-| ULN2003 IN4 | **GPIO15** |
-| ULN2003 + (5–12 V) | +5V, con un 470 µF cerca de la placa |
-| ULN2003 − | GND |
-| Conector del 28BYJ-48 | Conector blanco de la placa ULN2003 (solo entra en una posición) |
+| 1 | Verde: Wi-Fi conectado. Rojo: sin Wi-Fi |
+| 2 | Azul: hay una visita en curso |
+| 3 | Amarillo: tolva por debajo del 15 %. Rojo: el último dispensado falló (atasco o tolva vacía) |
+| Los tres azules | Modo alta de chapita activo |
 
-**Finales de carrera** (KW12: usa los terminales COM y NO, «normalmente abierto»):
+**Los botones**
 
-| Final | COM | NO | Además |
-| --- | --- | --- | --- |
-| Tapa CERRADA | GND | **GPIO36** | 10k de GPIO36 a +3V3 y 100 nF de GPIO36 a GND |
-| Tapa ABIERTA | GND | **GPIO5** | 10k de GPIO5 a +3V3 y 100 nF de GPIO5 a GND |
+- RACIÓN: sirve 20 g en el momento (solo si no hay una visita en curso).
+- SET (corto): tara.
+- SET mantenido mientras se acerca una chapita: la da de alta.
 
-Pulsado, el GPIO lee 0 V. GPIO36 es solo de entrada y necesita la resistencia de 10k externa. GPIO5 tiene que estar en alto al arrancar, y la resistencia de 10k se encarga de eso.
+## 3. Configurar el Wi-Fi
 
-Al arrancar el ESP32, GPIO14 saca un instante una señal: el motor de la tapa puede dar un pequeño tirón. Es normal.
+1. En `firmware/include/`, copia `secrets.example.h` como `secrets.h`.
+2. Escribe el nombre y la clave de tu red de 2,4 GHz (el ESP32 no usa redes de 5 GHz):
 
-## 4. Carcasa: tapa y guías
-
-```
-   vista superior
-   ┌─────────── torre ───────────┐
-   │      tapa abierta (dentro)  │ ← final ABIERTA al fondo
-   ├──────┬───── ranura ───┬─────┤   pared delantera de la torre
-   │guía  │                │ guía│
-   │      │    ( plato )   │     │ ← la tapa cerrada cubre el plato
-   │      │                │     │
-   └──────┴── borde delantero ───┘ ← final CERRADA cerca del borde
+```cpp
+#define WIFI_SSID "MiCasa"
+#define WIFI_PASS "mi-clave"
 ```
 
-1. **Guías:** dos tramos de 300 mm que van desde el borde delantero del marco en U hasta el fondo de la torre, a cada lado del plato, separados 156 mm entre fondos. Pueden ser perfiles en U de 10 mm o canales de cartón doble (una tira de 30 mm doblada en U con una ranura interior de unos 4 mm de alto). Pégalos sobre las paredes laterales del marco en U, de modo que la tapa pase **3–5 mm por encima del borde del plato**.
-2. **Ranura en la torre:** las guías entran en la torre por el hueco de 164 mm que dejaste en la fase 4. Ajusta su altura si hace falta para que la tapa pase sin rozar.
-3. **Tapa:** recorta la lámina a 150 × 160 mm. Comprueba que se desliza por las guías sin holgura lateral pero sin agarrarse. Lija o enjabona los cantos si roza.
-4. **Borde delantero blando:** pega una tira de espuma o burlete de 8 × 6 mm en el canto delantero de la tapa (en el diseño final es de TPU).
-5. **Recorrido:** la tapa debe moverse 140 mm. Abierta, aún tapa unos 10 mm del borde trasero del plato; cerrada, llega hasta el borde delantero del marco.
-6. **Motor:** fija el 28BYJ-48 en la pared delantera de la torre, por dentro, de forma que el piñón engrane con la cremallera (opción A) o que el carrete quede alineado con el hilo (opción B).
-7. **Finales de carrera:** pega una leva (un taco de cartón de 10 mm) en la cara inferior de la tapa, y coloca los dos KW12 de modo que la leva pulse el rodillo de CERRADA justo cuando la tapa está cerrada, y el de ABIERTA cuando está abierta. Fíjalos con silicona y un poco de holgura para poder moverlos al ajustar.
+`secrets.h` está en `.gitignore`: no se sube al repositorio.
 
-## 5. Paso 1: prueba de la tapa sola
+## 4. Cargar y abrir la página
 
-Carga **`env:fase7_tapa`** (código en [firmware/src/fase7_tapa/main.cpp](../../firmware/src/fase7_tapa/main.cpp)).
+1. Carga **`env:fase7`** y abre el monitor serie. Debe salir:
 
-| Comando | Qué hace |
-| --- | --- |
-| `f` | Muestra el estado de los dos finales de carrera |
-| `a` | Abre |
-| `c` | Cierra (si el sensor de presencia detecta algo, para y vuelve a abrir) |
-| `x 50` | 50 ciclos de abrir y cerrar seguidos |
-| `s` | Invierte el sentido del motor (se guarda) |
+```
+== Comedero RFID (sin tapa) ==
+DS3231: sí. Hora: 2026-12-05 18:30:12
+Conectando a MiCasa.....
+Wi-Fi OK. Abre http://192.168.1.57 o http://comedero.local
+Referencia de presencia: 400 mm
+[registro] 2026-12-05 18:30:15,arranque,,,,sin tapa
+```
 
-1. **Finales:** escribe `f` y pulsa cada final con el dedo: deben cambiar de «libre» a «pulsado».
-2. **Sentido:** pon la tapa a medio camino y escribe `a`. Si va hacia el lado de cerrar, desenchufa un momento el motor, vuelve a poner la tapa en el medio y escribe `s`.
-3. **Tiempos:** `a` y `c` muestran lo que tardan. Abrir debería llevar 4–6 s y cerrar algo más (cierra más despacio a propósito). Si va muy lento o muy rápido, ajusta `usAbrir` y `usCerrar` en `include/tapa.h`.
-4. **Obstáculo:** escribe `c` y mete la mano en el plato mientras cierra: debe pararse y volver a abrir. Si la tapa llega a tocar la mano, debe empujar muy poco.
-5. **Resistencia:** escribe `x 50` y deja que haga los 50 ciclos. Al final debe decir `Fallos: 0 de 50`.
+2. Desde el móvil, conectado a la misma red, abre **http://comedero.local**. En Android, si no funciona, usa la IP que sale en la consola.
+3. La página muestra la hora, el estado, el peso del plato, el nivel de la tolva y lo pendiente; y deja servir una ración, hacer la tara, editar el horario, dar de alta o quitar chapitas y ver los últimos 40 eventos. Se recarga sola cada 30 s.
 
-## 6. Paso 2: firmware completo con tapa
+Las chapitas, la calibración de la báscula, los niveles de la tolva y el sentido del sinfín se conservan de las fases anteriores.
 
-Carga **`env:fase7`**. Es el mismo firmware de la fase 6, con la tapa activada:
+## 5. Ponerlo en marcha
 
-- Al arrancar, si la tapa no está cerrada, la cierra.
-- Con una chapita autorizada, abre la tapa y luego dispensa lo pendiente.
-- Con una chapita no autorizada, la tapa sigue cerrada.
-- Cuando el gato se va (5 s sin presencia), cierra despacio. Si durante el cierre el sensor detecta al gato, para, vuelve a abrir y espera otra vez.
-- La ración manual (botón o página) abre, sirve y cierra a los 2 s.
-- Si la tapa no llega a un final de carrera, se registra `fallo_tapa`.
+1. Haz la tara con el plato vacío (botón «Tara» de la página).
+2. Revisa en «Chapitas autorizadas» que esté la del gato.
+3. Ajusta el horario a lo que come tu gato. Para probar rápido, programa una ración para dentro de 2 minutos, espera a que salga `racion_programada` en el registro y deja que el gato venga.
+4. Llena la tolva.
 
-## 7. Acostumbrar al gato
+## 6. Prueba de 3 días
 
-Una tapa que se mueve puede asustarlo. Ve por etapas, unos días cada una:
+Déjalo funcionando 3 días con el gato y, cada día, descarga el registro completo (enlace «Descargar registro completo») y revisa:
 
-1. **Tapa quitada:** que el gato vuelva a comer con normalidad con la nueva carcasa.
-2. **Tapa siempre abierta:** pon la tapa en su sitio, abierta, con el firmware `fase6`. Se acostumbra a verla.
-3. **Tapa que abre:** con `fase7`, quédate cerca las primeras veces. Pon algo de comida que le guste mucho.
-4. **Normal:** cuando entre sin dudar, ya está.
+- Que cada hora del horario tenga su `racion_programada`.
+- Que después venga un `dispensado` con los gramos correctos en la primera visita del gato.
+- Que las `visita` tengan gramos comidos razonables.
+- Que no haya `fallo_dispensado` ni `visita_sin_lectura` frecuentes.
 
-Si en cualquier etapa deja de comer, vuelve a la anterior.
+Durante esos días, provoca a propósito:
 
-## 8. Comprobaciones
+1. **Corte de Wi-Fi:** apaga el router una hora que incluya una ración. La ración debe programarse igual (con la hora del DS3231) y el LED 1 pasar a rojo y volver a verde.
+2. **Corte de luz:** desenchufa el comedero 5 minutos. Al volver, debe arrancar solo, con el mismo horario, las mismas chapitas y lo pendiente.
+3. **Tolva baja:** deja que baje del 15 %: LED 3 en amarillo y aviso en la página.
 
-- [ ] 50 ciclos de abrir y cerrar sin ningún fallo.
-- [ ] La tapa pasa sobre el plato sin rozarlo en todo el recorrido.
-- [ ] Al cerrar con la mano en el plato, se para y vuelve a abrir.
-- [ ] Una chapita no autorizada nunca abre la tapa.
-- [ ] La tapa abre en cada visita del gato autorizado (prueba 10 visitas).
-- [ ] Tras un corte de luz con la tapa abierta, al volver la cierra (sin nadie delante).
-- [ ] El gato sigue comiendo con normalidad después de una semana.
+## 7. Comprobaciones
 
-**La fase está terminada** cuando todas las casillas están marcadas. Con esto, el prototipo está completo.
+- [ ] La página abre desde el móvil.
+- [ ] Durante 3 días seguidos, todas las raciones se programaron a su hora y se sirvieron en la siguiente visita.
+- [ ] El registro coincide con lo que viste pasar.
+- [ ] Un corte de Wi-Fi no impide las raciones.
+- [ ] Tras un corte de luz conserva horario, chapitas y pendiente.
+- [ ] El aviso de tolva baja aparece en el LED y en la página.
+
+**La fase está terminada** cuando todas las casillas están marcadas.
 
 ## Si algo falla
 
 | Síntoma | Causa probable |
 | --- | --- |
-| El motor vibra pero no avanza | La tapa roza o se traba: comprueba que corre suelta a mano; o `usAbrir` demasiado bajo (súbelo a 1200) |
-| `no llegó al final de carrera` | Final mal colocado (la leva no lo alcanza) o la transmisión patina |
-| La tapa se para y reabre sin nadie delante | El rayo del sensor de presencia toca la tapa: súbelo o inclínalo menos (debe pasar por encima del borde del plato, ver fase 4) y reinicia sin nadie delante |
-| La tapa se mueve al revés | Comando `s` en `fase7_tapa` (se guarda y lo usa también `fase7`) |
-| Los LED de la placa ULN2003 no encienden | IN1–IN4 sin conectar o placa sin 5 V |
-| El motor se calienta con la tapa quieta | No debería: el firmware apaga las bobinas al terminar. Revisa que cargaste la última versión |
+| `Sin Wi-Fi configurado` | Falta `include/secrets.h` |
+| No conecta | Red de 5 GHz, clave mal escrita, o el router demasiado lejos |
+| `comedero.local` no abre | Algunos Android no resuelven `.local`: usa la IP |
+| La página tarda o no responde a veces | Mientras dispensa o mueve la tapa, el ESP32 no atiende la página: espera unos segundos |
+| `sin hora` en la página | Ni NTP ni DS3231: revisa el Wi-Fi y la pila del DS3231 |
+| Los gramos comidos salen negativos o raros | El gato apoya la pata en el plato: es normal alguna lectura rara; el firmware nunca registra menos de 0 |
+| Muchas `visita_sin_lectura` | El gato come de lado: ajusta el marco en U para que tenga que entrar de frente |

@@ -30,32 +30,32 @@ La fuente entra por J1, pasa por el fusible F1 y el diodo D1 (protección de pol
 
 El 74AHCT125 sube la señal de 3,3 V del GPIO23 a 5 V para la cadena de tres WS2812B. El GPIO4 activa el zumbador a través del transistor Q1. Cada botón une su GPIO a GND, con una resistencia de 10 kΩ que lo mantiene en alto cuando está suelto.
 
-## Fase 2 · Lector RFID
+## Fase 3 · Lector RFID
 
-![Fase 2 · Lector RFID](fase-2-rfid.svg)
+![Fase 3 · Lector RFID](fase-3-rfid.svg)
 
 El RDM6300 se alimenta del +5V_RF filtrado. Su salida TX es de 5 V, así que pasa por un divisor de 10 kΩ y 20 kΩ antes de llegar al GPIO16. La antena va a ANT1 y ANT2 y no tiene polaridad.
 
-## Fase 3 · Báscula
+## Fase 4 · Báscula
 
-![Fase 3 · Báscula](fase-3-bascula.svg)
+![Fase 4 · Báscula](fase-4-bascula.svg)
 
 La celda de carga va al HX711 por sus cuatro hilos de color. El HX711 se alimenta a 3,3 V y entrega la lectura al ESP32 por DT (GPIO32) y SCK (GPIO33).
 
-## Fase 4 · Bus I²C: presencia, nivel y reloj
+## Fase 5 · Bus I²C: presencia, nivel y reloj
 
-![Fase 4 · Bus I²C: presencia, nivel y reloj](fase-4-i2c.svg)
+![Fase 5 · Bus I²C: presencia, nivel y reloj](fase-5-i2c.svg)
 
 Los tres módulos comparten SDA (GPIO21) y SCL (GPIO22) con una sola pareja de pull-ups. Los dos VL53L0X salen de fábrica con la misma dirección: el firmware los enciende uno a uno con XSHUT (GPIO18 y GPIO19) y cambia el de presencia a 0x30.
 
-## Fase 5 · Sinfín y reed de la tolva
+## Fase 6 · Sinfín y reed de la tolva
 
-![Fase 5 · Sinfín y reed de la tolva](fase-5-dispensado.svg)
+![Fase 6 · Sinfín y reed de la tolva](fase-6-dispensado.svg)
 
 El TMC2209 recibe STEP, DIR y EN del ESP32 y mueve el NEMA 17 a 1/8 de paso (MS1 y MS2 a GND). Su potencia sale directamente del riel de 12 V con un condensador de 100 µF pegado al driver; la lógica va a 3,3 V. El reed de la tolva lleva el GPIO39 a GND cuando el imán está cerca.
 
-## Fase 7 · Tapa del plato
+## Fase 8 · Tapa del plato
 
-![Fase 7 · Tapa del plato](fase-7-tapa.svg)
+![Fase 8 · Tapa del plato](fase-8-tapa.svg)
 
 Cuatro GPIO mueven el 28BYJ-48 a través de la placa ULN2003, alimentada a 5 V. Los dos finales de carrera KW12 llevan su GPIO a GND al pulsarse (contacto NO-COM), con pull-up de 10 kΩ y un condensador de 100 nF contra rebotes.

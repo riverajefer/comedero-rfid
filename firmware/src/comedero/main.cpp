@@ -1,6 +1,6 @@
 // Firmware completo del comedero RFID.
-//   pio run -e fase6 -t upload   -> sin tapa (el paso de la tapa no hace nada)
-//   pio run -e fase7 -t upload   -> con tapa
+//   pio run -e fase7 -t upload   -> sin tapa (el paso de la tapa no hace nada)
+//   pio run -e fase8 -t upload   -> con tapa
 // Ciclo: reposo -> presencia -> lectura -> (abrir tapa) -> dispensar lo pendiente
 //        -> comiendo -> el gato se va -> (cerrar tapa) -> registrar -> reposo
 #include <Arduino.h>
