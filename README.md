@@ -36,6 +36,7 @@ docs/
   especificacion.md        Decisiones de diseño, montaje, calibración y riesgos
   fases.md                 Plan del prototipo por fases, con compras y pruebas
   guia/                    Guía de montaje paso a paso de cada fase
+  planos/                  Esquemas eléctricos en SVG (general y por fase)
   hardware/
     bom.csv                Lista de materiales con precio aproximado
     pines.md               Mapa de pines del ESP32
@@ -48,6 +49,7 @@ docs/
     despiece-tapa.html     Despiece y cortes del mecanismo de la tapa
 cad/                       Modelos paramétricos (pendiente)
 firmware/                  Firmware del ESP32: un entorno PlatformIO por fase
+tools/planos/              Generador de los esquemas SVG
 ```
 
 Los archivos de `docs/visuales/` se abren directamente en el navegador (necesitan internet para cargar three.js).

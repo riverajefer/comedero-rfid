@@ -69,6 +69,12 @@ Usa siempre los mismos colores: rojo +12V, naranja +5V, amarillo +3V3, negro GND
 
 ## Mapa de pines
 
+![Señales del ESP32](../planos/general-senales.svg)
+
+![Árbol de alimentación](../planos/general-alimentacion.svg)
+
+Los esquemas detallados de cada fase están en [docs/planos](../planos/README.md) y dentro de cada fase de esta guía.
+
 Es el mismo de [pines.md](../hardware/pines.md) y del firmware ([pines.h](../../firmware/include/pines.h)). Resumen por fase:
 
 | Fase | GPIO que se ocupan |

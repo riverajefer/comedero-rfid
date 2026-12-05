@@ -31,6 +31,10 @@
 
 ## 2. Riel de 12 V (fuera de la protoboard)
 
+![Esquema de alimentación](../planos/fase-1-alimentacion.svg)
+
+*Esquema: [fase-1-alimentacion.svg](../planos/fase-1-alimentacion.svg). Todos los planos en [docs/planos](../planos/README.md).*
+
 ```
 Fuente ─► Jack J1 ─(+)─► PTC F1 ─► 1N5822 D1 ─► nodo +12V ─► regleta +12V
                                   ánodo  cátodo (franja)
@@ -85,6 +89,10 @@ Sigue la sección «Cómo se usan las protoboards» del [índice](README.md).
 **Comprobación:** conecta solo el USB. El LED rojo del ESP32 se enciende y el riel +3V3 marca 3,3 V. Desconecta el USB, conecta el cable de 5V y enchufa la fuente: debe pasar lo mismo.
 
 ## 6. LEDs WS2812B con el 74AHCT125
+
+![Esquema de LEDs, zumbador y botones](../planos/fase-1-interfaz.svg)
+
+*Esquema: [fase-1-interfaz.svg](../planos/fase-1-interfaz.svg). Todos los planos en [docs/planos](../planos/README.md).*
 
 El ESP32 saca 3,3 V y los WS2812B a 5 V esperan al menos 3,5 V en la señal. El 74AHCT125 sube la señal a 5 V.
 

@@ -32,6 +32,10 @@ El firmware sirve para las dos: mueve el motor hasta que pulsa un final de carre
 
 ## 3. Cableado
 
+![Esquema de la tapa](../planos/fase-7-tapa.svg)
+
+*Esquema: [fase-7-tapa.svg](../planos/fase-7-tapa.svg). Todos los planos en [docs/planos](../planos/README.md).*
+
 | Desde | Hasta |
 | --- | --- |
 | ULN2003 IN1 | **GPIO13** |

@@ -45,6 +45,10 @@ La celda trabaja en voladizo: un extremo fijo a la base y el otro sosteniendo la
 
 ## 4. Cableado
 
+![Esquema de la báscula](../planos/fase-3-bascula.svg)
+
+*Esquema: [fase-3-bascula.svg](../planos/fase-3-bascula.svg). Todos los planos en [docs/planos](../planos/README.md).*
+
 Pon el HX711 en la protoboard B (zona de 3,3 V).
 
 | Desde | Hasta |

@@ -31,6 +31,10 @@ El firmware sirve para las tres: solo cuenta vueltas del motor y mira la báscul
 
 ## 3. Cableado del TMC2209
 
+![Esquema del sinfín y el reed](../planos/fase-5-dispensado.svg)
+
+*Esquema: [fase-5-dispensado.svg](../planos/fase-5-dispensado.svg). Todos los planos en [docs/planos](../planos/README.md).*
+
 Pon el TMC2209 en la protoboard A, lejos del RDM6300.
 
 **Potencia (fuera de la protoboard):** lleva un par de cables de 20 AWG desde las regletas +12V y GND hasta el driver.

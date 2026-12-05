@@ -20,6 +20,10 @@ Las resistencias de 4,7k ya venían en el lote de la fase 1.
 
 ## 2. Bus I²C
 
+![Esquema del bus I²C](../planos/fase-4-i2c.svg)
+
+*Esquema: [fase-4-i2c.svg](../planos/fase-4-i2c.svg). Todos los planos en [docs/planos](../planos/README.md).*
+
 Los tres módulos comparten dos cables (SDA y SCL). Para que los dos VL53L0X no choquen (los dos salen de fábrica con la dirección 0x29), el firmware los enciende de uno en uno con sus pines XSHUT y le cambia la dirección al primero a 0x30.
 
 Pon los tres módulos en la protoboard B, o déjalos fuera con cables (los VL53L0X irán en la torre).

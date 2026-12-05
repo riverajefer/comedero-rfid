@@ -26,6 +26,10 @@ Empieza ya, mientras montas: ponle el collar con la chapita unos días antes de 
 
 ## 3. Prueba en banco (antes de montar nada en cartón)
 
+![Esquema del lector RFID](../planos/fase-2-rfid.svg)
+
+*Esquema: [fase-2-rfid.svg](../planos/fase-2-rfid.svg). Todos los planos en [docs/planos](../planos/README.md).*
+
 1. Suelda los pines al RDM6300 si vienen sueltos y conecta la antena a los pines ANT1/ANT2 (no tienen polaridad).
 2. Pon el RDM6300 en la protoboard A, cerca de la tira +5V_RF y lejos del buck.
 
