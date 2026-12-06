@@ -56,7 +56,7 @@ El ESP32-DevKitC es demasiado ancho para una sola protoboard: si lo pones a caba
 - **Riel inferior de B:** +3V3 (naranja) y GND.
 - Une los GND de los dos rieles con un cable corto: tiene que haber una sola tierra.
 - En el extremo izquierdo de la protoboard A va la zona de potencia (buck y filtro del lector). Los módulos de 3,3 V (HX711, sensores, DS3231) van en la protoboard B.
-- **Los 12 V no pasan por la protoboard.** Sus contactos aguantan alrededor de 1 A y el motor del sinfín puede pedir más. El riel de 12 V se hace con cable de 20 AWG y regletas de tornillo o empalmes tipo Wago.
+- **Los 12 V no pasan por la protoboard.** Sus contactos aguantan alrededor de 1 A y el motor del dispensador puede pedir más. El riel de 12 V se hace con cable de 20 AWG y regletas de tornillo o empalmes tipo Wago.
 
 Usa siempre los mismos colores: rojo +12V, naranja +5V, amarillo +3V3, negro GND, y otros colores para las señales. Etiqueta cada módulo con cinta de papel.
 
@@ -91,9 +91,9 @@ Es el mismo de [pines.md](../hardware/pines.md) y del firmware ([pines.h](../../
 
 La carcasa entera se arma en la [fase 2](fase-2.md), con planos de despiece a tamaño real y una vista 3D. Medidas generales:
 
-- Base: 240 × 300 × 50 mm, con fondo desmontable donde van la electrónica y la báscula.
+- Base: 280 × 360 × 50 mm, con fondo desmontable donde van la electrónica y la báscula.
 - Plato de cerámica Ø144 mm, sobre una plataforma de Ø156 que asoma por un hueco de Ø160 con su centro a 95 mm del borde delantero.
 - Marco en U alrededor del plato: 182 mm de ancho, 174 de fondo y 80 de alto (30 por encima del borde del plato), con un borde delantero de 45 mm donde va la antena.
-- Torre: 180 × 130 mm de planta y 350 mm de alto, con su cara delantera a 180 mm del borde delantero de la base. Sobresale 10 mm por detrás.
-- Tolva: boca de 160 × 110 mm, salida de 50 × 40 mm y 200 mm de alto (unos 1,7 L), colgada en lo alto de la torre.
-- Altura total, unos 415 mm.
+- Torre: 220 × 180 mm de planta y 370 mm de alto, con su cara delantera a 180 mm del borde delantero de la base y a ras por detrás.
+- Dispensador de cereal de 2 L con rueda de paletas, sin su soporte: el recipiente apoya en un estante a 208 mm de la base y el NEMA 17 gira la rueda desde la derecha.
+- Altura total, unos 435 mm.

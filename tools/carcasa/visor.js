@@ -11,8 +11,9 @@ function montarVisor(root, P, GRUPOS) {
   scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8070, 0.95));
   const dl = new THREE.DirectionalLight(0xffffff, 0.75); dl.position.set(300, 600, 450); scene.add(dl);
   const grid = new THREE.GridHelper(700, 14, 0x9a948a, 0xc9c3b8); grid.position.y = -0.5; grid.material.transparent = true; grid.material.opacity = 0.45; scene.add(grid);
-  const M = (y0) => new THREE.Matrix4().set(1, 0, 0, -120, 0, 0, 1, y0, 0, -1, 0, 155, 0, 0, 0, 1);
-  const V = (x, y, z) => new THREE.Vector3(x - 120, z, 155 - y);
+  const CX = 140, CY = 180;  // centro de la base en planta
+  const M = (y0) => new THREE.Matrix4().set(1, 0, 0, -CX, 0, 0, 1, y0, 0, -1, 0, CY, 0, 0, 0, 1);
+  const V = (x, y, z) => new THREE.Vector3(x - CX, z, CY - y);
   const meshes = [];
   function geo(p) {
     const g = p.geo; let G, pos = new THREE.Vector3();
@@ -20,14 +21,14 @@ function montarVisor(root, P, GRUPOS) {
     else if (p.tipo === 'tapa_agujero') {
       const sh = new THREE.Shape(); sh.moveTo(g.x, g.y); sh.lineTo(g.x + g.dx, g.y); sh.lineTo(g.x + g.dx, g.y + g.dy); sh.lineTo(g.x, g.y + g.dy); sh.lineTo(g.x, g.y);
       const h = new THREE.Path(); h.absarc(g.cx, g.cy, g.r, 0, Math.PI * 2, true); sh.holes.push(h);
-      const [px, py, pw, ph] = g.pas; const h2 = new THREE.Path(); h2.moveTo(px, py); h2.lineTo(px, py + ph); h2.lineTo(px + pw, py + ph); h2.lineTo(px + pw, py); h2.lineTo(px, py); sh.holes.push(h2);
+      if (g.pas) { const [px, py, pw, ph] = g.pas; const h2 = new THREE.Path(); h2.moveTo(px, py); h2.lineTo(px, py + ph); h2.lineTo(px + pw, py + ph); h2.lineTo(px + pw, py); h2.lineTo(px, py); sh.holes.push(h2); }
       G = new THREE.ExtrudeGeometry(sh, { depth: g.dz, bevelEnabled: false, curveSegments: 48 }); G.applyMatrix4(M(g.z));
     }
     else if (p.tipo === 'pared_ranura') {
       const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(g.dx, 0); sh.lineTo(g.dx, g.dz); sh.lineTo(0, g.dz); sh.lineTo(0, 0);
       const hx = g.hx - g.x, h = new THREE.Path(); h.moveTo(hx, g.hz); h.lineTo(hx, g.hz + g.hh); h.lineTo(hx + g.hw, g.hz + g.hh); h.lineTo(hx + g.hw, g.hz); h.lineTo(hx, g.hz); sh.holes.push(h);
       G = new THREE.ExtrudeGeometry(sh, { depth: g.dy, bevelEnabled: false });
-      G.applyMatrix4(new THREE.Matrix4().set(1, 0, 0, g.x - 120, 0, 1, 0, g.z, 0, 0, -1, 155 - g.y, 0, 0, 0, 1));
+      G.applyMatrix4(new THREE.Matrix4().set(1, 0, 0, g.x - CX, 0, 1, 0, g.z, 0, 0, -1, CY - g.y, 0, 0, 0, 1));
     }
     else if (p.tipo === 'cil') { G = new THREE.CylinderGeometry(g.r, g.r, g.h, 64); pos = V(g.cx, g.cy, g.z + g.h / 2); }
     else if (p.tipo === 'plato') { G = new THREE.CylinderGeometry(g.r, g.r * 0.72, g.h, 64, 1, false); pos = V(g.cx, g.cy, g.z + g.h / 2); }
@@ -77,7 +78,7 @@ function montarVisor(root, P, GRUPOS) {
     anim = requestAnimationFrame(step);
   }));
   // Cámara orbital
-  let th = 0.75, ph = 1.05, rad = 1250; const tgt = new THREE.Vector3(0, 220, 0);
+  let th = 0.75, ph = 1.05, rad = 1350; const tgt = new THREE.Vector3(0, 230, 0);
   function camara() { cam.position.set(tgt.x + rad * Math.sin(ph) * Math.sin(th), tgt.y + rad * Math.cos(ph), tgt.z + rad * Math.sin(ph) * Math.cos(th)); cam.lookAt(tgt); pintar(); }
   root.querySelectorAll('[data-vista]').forEach(b => b.addEventListener('click', () => {
     const v = b.dataset.vista; if (v === 'frente') { th = 0; ph = 1.35; } else if (v === 'lado') { th = Math.PI / 2; ph = 1.35; } else if (v === 'arriba') { th = 0; ph = 0.05; } else { th = 0.75; ph = 1.05; } camara();

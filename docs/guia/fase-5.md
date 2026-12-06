@@ -67,7 +67,7 @@ h 2026-12-05 18:30:00
 
 ## 4. Sensores en la torre
 
-La torre, con su cuña para el sensor de presencia y la tapa con el agujero para el de nivel, ya está armada desde la [fase 2](fase-2.md).
+La torre, con su cuña para el sensor de presencia, y el dispensador de cereal ya están montados desde la [fase 2](fase-2.md).
 
 ### Sensor de presencia
 
@@ -78,18 +78,22 @@ El sensor no mira al fondo del plato, sino **casi en horizontal por encima de é
 1. La cuña de unos **20°** ya está pegada en la cara delantera de la torre, a 150 mm sobre la base (unos 100 mm por encima del borde del plato).
 2. Pega el VL53L0X de presencia en la cara inclinada de la cuña, con el sensor (la ventanita negra) libre.
 3. Comprueba que mira hacia delante y un poco hacia abajo: el rayo debe pasar por encima del plato y llegar a la parte de arriba del borde delantero del marco o más allá. Si no, calza la cuña con un trozo de cartón.
-4. Pasa los cables por el agujero de Ø8 de la pared delantera y llévalos por dentro de la torre, **por encima del estante**, hasta el agujero de Ø20 de la pared derecha. Desde ahí bajan por fuera de la torre y entran en la base por el paso de cables. Por debajo del estante no debe pasar ningún cable: ahí se moverá la tapa de la fase 8.
+4. Pasa los cables por el agujero de Ø8 de la pared delantera y llévalos por dentro de la torre, pegados a la pared delantera y luego a la derecha a esa misma altura (unos 150 mm), hasta el agujero de Ø20 de la pared derecha. Desde ahí bajan por fuera de la torre y entran en la base por el paso de cables. Por los 100 mm de abajo de la torre no debe pasar ningún cable: ahí se moverá la tapa de la fase 8. Tampoco por delante de la rampa ni junto al acople del motor.
 
 ### Sensor de nivel
 
-Pega el VL53L0X de nivel por dentro de la tapa de la torre, con su ventanita negra centrada en el agujero de Ø10 y mirando hacia abajo, a la tolva. Sujeta el cable a la tapa con cinta y llévalo al agujero de Ø20 con holgura: la tapa se quita para rellenar.
+Va en la **tapa del recipiente del dispensador**, no en la de la torre: el plástico del recipiente no deja medir a través.
+
+1. Haz un agujero de Ø10 en la tapa del recipiente, en la parte fija (no en la trampilla de llenado), lo más cerca del centro que se pueda. Taladra despacio con broca para plástico o abre el agujero con un clavo caliente.
+2. Pega el VL53L0X por dentro de la tapa con su ventanita negra centrada en el agujero, mirando hacia abajo, al pienso.
+3. Lleva el cable por la pared trasera de la torre hasta el agujero de Ø20 con holgura: la tapa del recipiente se abre para rellenar.
 
 ## 5. Calibración y prueba
 
 1. Reinicia el ESP32 sin nada delante: al arrancar mide la distancia de referencia (sale «Referencia de presencia: ... mm»). Si el rayo sale por delante del comedero, la referencia queda en 400 mm como máximo, para no contar a quien pase por detrás. Se considera que hay un gato cuando algo está al menos 60 mm más cerca que la referencia.
 2. Pon la mano sobre el plato, a la altura de la cabeza de un gato: sale `LLEGA el gato` y los LED se ponen azules. Retírala: a los 5 s sale `SE VA el gato`.
 3. Con la mano dentro, acerca la chapita: se lee. Con la mano fuera, acércala: **no** debe leerse (el lector solo escucha con presencia).
-4. **Nivel de tolva:** con la tolva vacía y la tapa de la torre puesta, escribe `n v`. Llénala de pienso hasta unos 2 cm del borde y escribe `n l`. Cada 30 s sale el porcentaje de la tolva.
+4. **Nivel de tolva:** con el recipiente vacío y su tapa puesta, escribe `n v`. Llénalo de pienso hasta unos 2 cm del borde y escribe `n l`. Cada 30 s sale el porcentaje de la tolva.
 5. **Hora:** desenchufa todo 5 minutos y vuelve a enchufar: la hora debe seguir correcta.
 
 Comandos: `p` recalibra la referencia de presencia, `n l` y `n v` guardan tolva llena y vacía, `h AAAA-MM-DD hh:mm:ss` pone en hora, `v` muestra las distancias durante 10 s.
