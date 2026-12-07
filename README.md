@@ -1,6 +1,6 @@
 # Comedero RFID para gato
 
-Comedero automático con ESP32 que solo abre el plato cuando reconoce la chapita RFID del collar del gato autorizado. Dispensa por gramos con un sinfín y registra cuánto come con una báscula bajo el plato.
+Comedero automático con ESP32 que solo abre el plato cuando reconoce la chapita RFID del collar del gato autorizado. Dispensa por gramos (con un sinfín en el diseño final; con un dispensador de cereal de rueda de paletas en el prototipo de cartón) y registra cuánto come con una báscula bajo el plato.
 
 **Estado:** diseño v1. Nada se ha construido ni probado todavía. Las medidas son de diseño y el firmware aún no existe.
 
@@ -9,7 +9,7 @@ Comedero automático con ESP32 que solo abre el plato cuando reconoce la chapita
 1. Un sensor ToF en la torre detecta que el gato se acerca.
 2. El lector RDM6300 (125 kHz) lee la chapita EM4100 del collar desde el borde delantero del marco.
 3. Si la chapita está autorizada, una tapa corrediza se retira hacia atrás, lejos del gato.
-4. Si toca ración, el sinfín dispensa hasta que la báscula marca los gramos programados.
+4. Si toca ración, el dosificador dispensa hasta que la báscula marca los gramos programados.
 5. La báscula registra cuánto come.
 6. Cuando el gato se va, la tapa cierra despacio. Si encuentra algo en su camino, retrocede.
 

@@ -2,6 +2,8 @@
 
 Medidas de diseño en mm, para una cama de 220 × 220 mm. PETG salvo donde se indica.
 
+> En el prototipo de cartón, la tolva (P09, P10), el sinfín, su tubo y el soporte del motor (P11–P13) se sustituyen por un dispensador de cereal de 2 L con rueda de paletas: ver [fase 6](../guia/fase-6.md).
+
 | Pieza | Nombre | Medidas | Notas |
 | --- | --- | --- | --- |
 | P01 | Base, mitad delantera | 240 × 150 × 50 | Hueco Ø160 para la plataforma; unión a P02 con cola de milano + 4 × M3 |

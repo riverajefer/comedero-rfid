@@ -11,15 +11,15 @@ Las mejoras aplazadas (seguridad avanzada de la tapa, lector de microchip de 134
 | Fase | Qué queda funcionando | Por comprar (USD aprox.) |
 | --- | --- | --- |
 | 1. Alimentación, ESP32 e interfaz | Rieles de 12 V, 5 V y 5 V filtrado; ESP32 con LEDs, zumbador y botones | 22,10 |
-| 2. Carcasa de cartón | Base, marco en U, torre, estante del sinfín y tolva, con planos de despiece y vista 3D | 14,00 |
+| 2. Carcasa de cartón | Base, marco en U y torre con el soporte del dispensador de cereal, con planos de despiece y vista 3D | 24,00 |
 | 3. Lector RFID | Reconoce la chapita del collar en el marco de cartón | 9,00 |
 | 4. Báscula | Pesa el plato con tara y calibración | 7,40 |
 | 5. Presencia, nivel y hora | Detecta al gato, mide la tolva y guarda la hora | 6,00 (+2 con el DS3231) |
-| 6. Dispensado | Sirve una ración por gramos con el sinfín | 13,80 + sustituto del sinfín |
+| 6. Dispensado | Sirve una ración por gramos con la rueda del dispensador | 15,80 |
 | 7. Wi-Fi, horario y registro | Ciclo completo sin tapa, con horario y registro | 0 |
 | 8. Tapa del plato | La tapa abre al reconocer al gato y cierra cuando se va | 4,50 + sustituto del piñón y la cremallera |
 
-Total pendiente: unos 77 USD (≈ 254.000 COP a 3.300), más los sustitutos mecánicos. Ya están comprados el ESP32, la fuente de 12 V y el filamento (este último queda para la versión final). Los precios salen de la [lista de materiales](https://claude.ai/artifact/CPHYAg62PfhBJB1cc5xMZk).
+Total pendiente: unos 89 USD (≈ 293.000 COP a 3.300), más el sustituto del piñón y la cremallera. Ya están comprados el ESP32, la fuente de 12 V y el filamento (este último queda para la versión final). Los precios salen de la [lista de materiales](https://claude.ai/artifact/CPHYAg62PfhBJB1cc5xMZk).
 
 El detalle de cada fase (cableado pin por pin, carcasa de cartón, firmware y comprobaciones) está en la [guía paso a paso](guia/README.md). El firmware es un proyecto PlatformIO con un entorno por fase, en [firmware/](../firmware/).
 
@@ -73,12 +73,13 @@ El detalle de cada fase (cableado pin por pin, carcasa de cartón, firmware y co
 | Cartón paja de 2 mm (pliegos de 70 × 100 cm) | 3 | 1,50 |
 | Plato de cerámica Ø144 mm, sin borde metálico | 1 | 8,00 |
 | Retales de MDF de 3–5 mm (200 × 80 y 100 × 80 mm) | 2 | — |
+| Dispensador de cereal de 2 L con rueda de paletas de goma | 1 | 10,00 |
 | Silicona caliente | — | 1,50 |
 | Cinta doble faz | 1 | 1,00 |
 | Cinta de papel | 1 | 1,00 |
 | Velcro adhesivo | 1 | 1,00 |
 
-**Montaje.** Base de 240 × 300 × 50 mm de una pieza en cruz, con el hueco de Ø160 para la plataforma del plato (centro a 95 mm del borde delantero) y fondo desmontable con velcro, que lleva la bandeja de electrónica y el MDF de la celda. Marco en U de 182 × 174 × 80 mm alrededor del plato. Torre de 180 × 130 × 350 mm de una sola tira doblada, con el hueco de 164 × 30 mm para la rampa y la tapa, la cuña del sensor de presencia y una puerta trasera de servicio. Dentro, el estante del sinfín y una tolva de unos 1,7 L colgada de dos travesaños. Los cables suben por fuera de la torre, por el lado derecho.
+**Montaje.** Base de 280 × 360 × 50 mm de una pieza en cruz, con el hueco de Ø160 para la plataforma del plato (centro a 95 mm del borde delantero) y fondo desmontable con velcro, que lleva la bandeja de electrónica y el MDF de la celda. Marco en U de 182 × 174 × 80 mm alrededor del plato. Torre de 220 × 180 × 370 mm de una sola tira doblada, con el hueco de 164 × 30 mm para la rampa y la tapa, la cuña del sensor de presencia y una puerta trasera de servicio. Dentro va el dispensador de cereal de 2 L sin su soporte: el recipiente apoya por el hombro en un estante doble con un agujero (a 208 mm de la base) y un aro más arriba lo mantiene derecho; bajo el estante cuelgan la placa del motor y una rampa de unos 30°. Las medidas del recipiente salen de las fotos del vendedor y se verifican antes de cortar. Los cables suben por fuera de la torre, por el lado derecho.
 
 Los planos de despiece y la vista 3D están en [docs/carcasa/](carcasa/), generados desde [tools/carcasa/](../tools/carcasa/).
 
@@ -87,7 +88,7 @@ Los planos de despiece y la vista 3D están en [docs/carcasa/](carcasa/), genera
 2. Pon el plato sobre la plataforma: queda centrado en el marco y la plataforma no roza el hueco.
 3. Aprieta la tapa de la base junto a la torre: no se hunde.
 
-**Terminada cuando** todas las piezas están pegadas y a escuadra, el comedero no cojea, la tolva cuelga recta sobre el estante y el fondo sale y entra sin desmontar nada más.
+**Terminada cuando** todas las piezas están pegadas y a escuadra, el comedero no cojea, el recipiente del dispensador apoya derecho en el estante y el fondo sale y entra sin desmontar nada más.
 
 ---
 
@@ -154,7 +155,7 @@ Los planos de despiece y la vista 3D están en [docs/carcasa/](carcasa/), genera
 | Sensor ToF VL53L0X | 2 | 6,00 |
 | RTC DS3231 (opcional) | 1 | 2,00 |
 
-**Montaje.** Bus I²C en GPIO21/22 con una sola pareja de pull-ups de 4,7k. XSHUT del sensor de presencia a GPIO18 y del de nivel a GPIO19. El sensor de presencia va en la cuña de la torre, mirando casi en horizontal por encima del plato; el de nivel, en la tapa de la torre mirando a la tolva.
+**Montaje.** Bus I²C en GPIO21/22 con una sola pareja de pull-ups de 4,7k. XSHUT del sensor de presencia a GPIO18 y del de nivel a GPIO19. El sensor de presencia va en la cuña de la torre, mirando casi en horizontal por encima del plato; el de nivel, en la tapa del recipiente del dispensador, mirando al pienso.
 
 **Firmware.** Reasignar el sensor de presencia a 0x30 al iniciar. El sensor de presencia despierta la lectura RFID de la fase 3. Nivel de tolva en porcentaje. Hora desde el DS3231.
 
@@ -179,20 +180,20 @@ Los planos de despiece y la vista 3D están en [docs/carcasa/](carcasa/), genera
 | Motor NEMA 17, 1,5 A | 1 | 9,00 |
 | Driver TMC2209 | 1 | 4,00 |
 | Reed switch + imán | 1 | 0,80 |
-| Sustituto del sinfín y su tubo | 1 | por definir |
+| Epoxi de dos componentes (acople) | 1 | 2,00 |
 
-**El sinfín.** En el diseño era una pieza impresa. Para el prototipo hay que elegir un sustituto antes de comprar: un sinfín comprado (los de comederos comerciales de repuesto), una rueda dosificadora de cartón con compartimentos, o imprimir solo el sinfín (P12) y el tubo (P11) con el PETG que ya está comprado.
+**El dosificador.** En el diseño era un sinfín impreso. En el prototipo lo sustituye un dispensador de cereal de 2 L con rueda de paletas de goma (comprado en la fase 2): el NEMA 17 gira el eje de la rueda en lugar de la perilla, con un acople hecho con el cubo de la perilla pegado al eje del motor con epoxi (supone que el eje de la rueda encaja en cruz; si resulta redondo, un acople rígido de 5 mm, ~2 USD).
 
-**Montaje.** TMC2209 en +12V con 100 µF pegado al driver; VIO a +3V3; STEP/DIR/EN a GPIO26/25/27 con pull-up en EN; MS1 = MS2 = GND. Ajusta VREF a ≈1,0 V antes de conectar el motor. El sinfín y el motor van en el estante de la torre, bajo la tolva; el reed a GPIO39, frente al imán de la tapa de la torre.
+**Montaje.** TMC2209 en +12V con 100 µF pegado al driver; VIO a +3V3; STEP/DIR/EN a GPIO26/25/27 con pull-up en EN; MS1 = MS2 = GND. Ajusta VREF a ≈1,0 V antes de conectar el motor. El motor va en una placa de MDF colgada bajo el estante del dispensador, a la derecha de la rueda; el reed a GPIO39, frente al imán de la tapa de la torre.
 
-**Firmware.** Girar el sinfín en tandas cortas hasta que la báscula alcanza los gramos pedidos. Si la báscula no sube tras unas vueltas, invertir el giro, reintentar y avisar con LED y pitido. BTN_FEED sirve una ración manual. Parar el motor mientras se lee la chapita.
+**Firmware.** Girar la rueda en tandas cortas (fracciones de vuelta) hasta que la báscula alcanza los gramos pedidos. Si la báscula no sube tras unas vueltas, invertir el giro, reintentar y avisar con LED y pitido. BTN_FEED sirve una ración manual. Parar el motor mientras se lee la chapita.
 
 **Cómo probarla**
-1. Mide los gramos por vuelta con tu pienso (suelen ser entre 4 y 8 g).
+1. Mide los gramos por vuelta con tu pienso (con la rueda de paletas son muchos más que con un sinfín).
 2. Pide 10 raciones de 20 g y anota lo que marca la báscula.
 3. Tapa la salida a propósito para provocar un atasco: debe detectarlo y avisar.
 4. Lee la chapita con el motor girando y comprueba cuánto cae la distancia de lectura.
-5. Abre la tapa de la tolva: el reed debe detectarlo.
+5. Quita la tapa de la torre: el reed debe detectarlo.
 
 **Terminada cuando** las raciones quedan dentro de ±3 g de lo pedido en 9 de cada 10 intentos, el atasco se detecta siempre y el gato no se asusta con el ruido del motor.
 

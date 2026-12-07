@@ -23,7 +23,7 @@ Conectores JST-XH,Electrónica,lote,3,Precio del lote
 Condensadores,Electrónica,lote,2,"470 µF/25 V, 100 µF/25 V, 470 µF/10 V, 220 µF/10 V, 100 nF ×10"
 Resistencias,Electrónica,lote,1.5,"330 Ω, 1k, 4,7k ×2, 10k ×7, 20k"
 "Cable 22 y 20 AWG, termoencogible, Dupont",Electrónica,lote,4,20 AWG para el riel de 12 V
-"Motor NEMA 17, 42 × 42 × 40 mm, 1,5 A, eje D 5 mm",Motores,1,9,Mueve el sinfín
+"Motor NEMA 17, 42 × 42 × 40 mm, 1,5 A, eje D 5 mm",Motores,1,9,Mueve la rueda del dispensador
 Driver TMC2209,Motores,1,4,"stealthChop, silencioso"
 Motor 28BYJ-48 5 V,Motores,1,2.5,Mueve la tapa
 Driver ULN2003 (placa),Motores,1,1,Suele venir con el 28BYJ-48
@@ -36,18 +36,16 @@ Guía de la tapa (P07),Impresa PETG,2,,300 mm de largo
 Soporte del 28BYJ-48 y carcasa del piñón (P07),Impresa PETG,1,,50 × 40 × 30 y 40 × 44 × 18 mm
 "Piñón de 32 dientes, módulo 1",Impresa PETG,1,,Ø32 × 6 mm
 "Torre, 2 mitades (P08)",Impresa PETG,1,,180 × 350 × 150 mm
-Tolva de 2 L (P09),Impresa PETG,1,,"160 × 140 → 50 × 40, alto 145 mm"
-Tapa de la tolva (P10),Impresa PETG,1,,176 × 146 × 6 mm
-Tubo del sinfín (P11),Impresa PETG,1,,Ø40 × 98 mm
-Sinfín (P12),Impresa PETG,1,,"Ø33 × 94 mm, paso 25"
-Soporte del NEMA 17 (P13),Impresa PETG,1,,56 × 50 × 4 mm + escuadra
 Rampa de caída (P14),Impresa PETG,1,,36 × 26 × 96 mm
 Borde delantero de la tapa,Impresa TPU,1,,"150 × 8 × 6 mm, TPU 95A"
 Plato de cerámica Ø144 × 50 mm,Comprado aparte,1,8,
+Dispensador de cereal de 2 L con rueda de paletas de goma,Comprado aparte,1,10,"Sustituye a la tolva (P09, P10) y al sinfín (P11–P13): recipiente y rueda, sin su soporte"
+Epoxi de dos componentes,Comprado aparte,1,2,Acople: cubo de la perilla pegado al eje del motor
+Acople rígido 5 mm × eje de la rueda,Comprado aparte,1,2,Solo si el eje de la rueda es redondo
 Collar con cierre de seguridad,Comprado aparte,1,5,
 Insertos térmicos M3,Comprado aparte,40,0.05,
 "Tornillos M3 × 8, 10, 12 y 20 + tuercas M3",Comprado aparte,lote,4,Surtido; precio del lote
-Prisionero M3 × 4,Comprado aparte,2,0.2,Piñón y sinfín
+Prisionero M3 × 4,Comprado aparte,2,0.2,Piñón
 Tornillos M4 o M5 para la celda,Comprado aparte,2,0.2,Según tu modelo de celda
 Imanes de neodimio 6 × 3 mm,Comprado aparte,5,0.2,
 Patas de goma antideslizantes,Comprado aparte,4,0.25,
