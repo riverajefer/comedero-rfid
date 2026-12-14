@@ -69,6 +69,8 @@ Un 100 nF entre VCC y GND del HX711, cerca del módulo.
 
 ## 5. Firmware
 
+> **Prueba mínima (opcional):** para probar solo la celda y el HX711 sobre la mesa, sin LEDs ni botones, carga antes **`env:prueba_bascula`** ([firmware/src/prueba_bascula/main.cpp](../../firmware/src/prueba_bascula/main.cpp)). Tiene los mismos comandos `t` y `c <gramos>`, más `r` (cuentas crudas) y `b` (borrar calibración), y guarda la calibración en el mismo sitio que la fase 4.
+
 Carga **`env:fase4`** (código en [firmware/src/fase4/main.cpp](../../firmware/src/fase4/main.cpp)) y abre el monitor serie. Al arrancar hace la tara sola si es la primera vez; luego muestra el peso dos veces por segundo.
 
 | Comando | Qué hace |
