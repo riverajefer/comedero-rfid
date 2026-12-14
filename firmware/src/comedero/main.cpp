@@ -8,7 +8,7 @@
 #include <ESPmDNS.h>
 #include <LittleFS.h>
 #include <Preferences.h>
-#include <RTClib.h>
+#include "reloj.h"
 #include <esp_sntp.h>
 #include <sys/time.h>
 #include <time.h>
@@ -43,7 +43,7 @@ bool alertaAtasco = false;
 uint32_t altaHasta = 0;
 
 static Rdm6300 lector(Serial2);
-static RTC_DS3231 rtc;
+static Reloj rtc;
 static bool hayRtc = false;
 static sensores::Presencia presencia;
 static sensores::NivelTolva tolva;
@@ -80,7 +80,7 @@ String fechaHora() {
 }
 
 static void alSincronizarNtp(struct timeval*) {
-  if (hayRtc) rtc.adjust(DateTime((uint32_t)time(nullptr)));  // el DS3231 guarda la hora UTC
+  if (hayRtc) rtc.adjust(DateTime((uint32_t)time(nullptr)));  // el reloj guarda la hora UTC
   Serial.println("Hora sincronizada por NTP: " + fechaHora());
 }
 
@@ -92,7 +92,7 @@ static void iniciarHora() {
   }
   sntp_set_time_sync_notification_cb(alSincronizarNtp);
   configTzTime(ZONA_HORARIA, "pool.ntp.org", "time.google.com");
-  Serial.printf("DS3231: %s. Hora: %s\n", hayRtc ? "sí" : "no", fechaHora().c_str());
+  Serial.printf("%s: %s. Hora: %s\n", NOMBRE_RELOJ, hayRtc ? "sí" : "no", fechaHora().c_str());
 }
 
 // ---------- Registro en LittleFS ----------

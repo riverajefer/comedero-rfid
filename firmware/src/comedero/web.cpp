@@ -87,7 +87,7 @@ static void paginaPrincipal() {
 
   if (alertaAtasco) h += F("<div class='card alerta'><b>Atasco o tolva vacía.</b> El último dispensado no llegó a los gramos pedidos.</div>");
   if (tolvaPct >= 0 && tolvaPct < TOLVA_BAJA_PCT) h += F("<div class='card alerta'><b>Tolva baja.</b> Rellénala pronto.</div>");
-  if (!horaValida()) h += F("<div class='card alerta'><b>Sin hora.</b> Sin hora no se cumple el horario: revisa el Wi-Fi o el DS3231.</div>");
+  if (!horaValida()) h += F("<div class='card alerta'><b>Sin hora.</b> Sin hora no se cumple el horario: revisa el Wi-Fi o el reloj.</div>");
 
   h += "<div class=grid>";
   h += "<div>Hora<b>" + fechaHora().substring(11, 16) + "</b>" + fechaHora().substring(0, 10) + "</div>";

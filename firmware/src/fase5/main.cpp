@@ -5,17 +5,17 @@
 // Comandos por consola (escribe y pulsa Enter):
 //   p                    recalibrar la referencia de presencia (sin nadie delante)
 //   n l / n v            guardar el nivel de tolva llena / vacía
-//   h 2026-12-05 18:30:00  poner en hora el DS3231
+//   h 2026-12-05 18:30:00  poner en hora el reloj (DS1307 o DS3231)
 //   v                    ver distancias crudas durante 10 s
 #include <Arduino.h>
-#include <RTClib.h>
+#include "reloj.h"
 #include "pines.h"
 #include "interfaz.h"
 #include "sensores.h"
 #include "rdm6300.h"
 #include "chapitas.h"
 
-RTC_DS3231 rtc;
+Reloj rtc;
 bool hayRtc = false;
 sensores::Presencia presencia;
 sensores::NivelTolva tolva;
@@ -42,7 +42,7 @@ void comando(const String& l) {
     if (hayRtc && sscanf(l.c_str() + 2, "%d-%d-%d %d:%d:%d", &a, &m, &d, &hh, &mm, &ss) == 6) {
       rtc.adjust(DateTime(a, m, d, hh, mm, ss));
       Serial.println("Hora guardada: " + ahoraTxt());
-    } else Serial.println("Uso: h 2026-12-05 18:30:00  (necesita el DS3231)");
+    } else Serial.println("Uso: h 2026-12-05 18:30:00  (necesita el reloj)");
   } else if (l == "v") verHasta = millis() + 10000;
   else if (l.length()) Serial.println("Comandos: p | n l | n v | h AAAA-MM-DD hh:mm:ss | v");
 }
@@ -61,8 +61,8 @@ void setup() {
   Serial.printf("ToF presencia: %s   ToF nivel: %s\n", ok & 1 ? "OK" : "FALLA", ok & 2 ? "OK" : "FALLA");
 
   hayRtc = rtc.begin();
-  if (!hayRtc) Serial.println("DS3231 no encontrado (es opcional).");
-  else if (rtc.lostPower()) Serial.println("El DS3231 perdió la hora: ponla con  h AAAA-MM-DD hh:mm:ss");
+  if (!hayRtc) Serial.printf("%s no encontrado (es opcional).\n", NOMBRE_RELOJ);
+  else if (rtc.lostPower()) Serial.printf("El %s perdió la hora: ponla con  h AAAA-MM-DD hh:mm:ss\n", NOMBRE_RELOJ);
   Serial.println("Hora: " + ahoraTxt());
 
   tolva.begin();
