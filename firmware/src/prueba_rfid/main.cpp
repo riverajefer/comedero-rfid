@@ -2,7 +2,8 @@
 // Solo necesita el ESP32 y el lector: sin LEDs, botones, motor ni tapa.
 //
 // Conexión (protoboard):
-//   RDM6300 +5V  -> pin 5V (VIN) del ESP32, alimentado por USB
+//   RDM6300 +5V  -> fuente de 5 V aparte (por VIN pueden llegar solo ~4 V)
+//   GND de la fuente unido al GND del ESP32
 //   RDM6300 GND  -> GND del ESP32
 //   RDM6300 TX   -> resistencia 10k -> GPIO16
 //   GPIO16       -> resistencia 20k -> GND   (divisor: baja 5 V a 3,3 V)

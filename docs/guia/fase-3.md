@@ -40,7 +40,7 @@ Empieza ya, mientras montas: ponle el collar con la chapita unos días antes de 
 
 El divisor 10k/20k baja los 5 V del TX a 3,3 V, que es lo máximo que aguanta el ESP32.
 
-> **Prueba mínima (opcional):** si quieres probar solo el lector, sin LEDs ni botones, carga antes **`env:prueba_rfid`** ([firmware/src/prueba_rfid/main.cpp](../../firmware/src/prueba_rfid/main.cpp)). Solo necesita el ESP32 por USB y el RDM6300 con el divisor; el +5V del lector puede salir del pin 5V/VIN del ESP32 para esta prueba. Imprime cada chapita en hexadecimal y en decimal; `r` muestra los bytes crudos y `e` las estadísticas.
+> **Prueba mínima (opcional):** si quieres probar solo el lector, sin LEDs ni botones, carga antes **`env:prueba_rfid`** ([firmware/src/prueba_rfid/main.cpp](../../firmware/src/prueba_rfid/main.cpp)). Solo necesita el ESP32 por USB y el RDM6300 con el divisor; alimenta el lector con una fuente de 5 V aparte y une su GND con el del ESP32 (por el pin VIN del ESP32 pueden llegar solo unos 4 V, y con eso el lector no responde). Imprime cada chapita en hexadecimal y en decimal; `r` muestra los bytes crudos y `e` las estadísticas.
 
 3. Carga el entorno **`env:fase3`** (código en [firmware/src/fase3/main.cpp](../../firmware/src/fase3/main.cpp)) y abre el monitor serie.
 4. Acerca la chapita a la antena. Debe aparecer algo como:
