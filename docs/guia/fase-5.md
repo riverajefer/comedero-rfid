@@ -49,6 +49,8 @@ Para los VL53L0X que van en la torre usa cables de no más de 30 cm, y trenza SD
 
 ## 3. Primera prueba en la mesa
 
+> **Prueba mínima (opcional):** para probar un solo VL53L0X de presencia, sin RFID ni RTC, carga antes **`env:prueba_presencia`** ([firmware/src/prueba_presencia/main.cpp](../../firmware/src/prueba_presencia/main.cpp)). Solo necesita VIN, GND, SDA, SCL y XSHUT → GPIO18. Le pone la dirección 0x30, muestra la distancia cada 0,2 s y avisa cuando algo se acerca. Comandos: `p` (referencia), `v` (distancia on/off), `s` (escanear I2C).
+
 1. Carga **`env:fase5`** (código en [firmware/src/fase5/main.cpp](../../firmware/src/fase5/main.cpp)) con los dos sensores sobre la mesa mirando al techo.
 2. Al arrancar debe salir:
 
