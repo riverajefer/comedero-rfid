@@ -35,7 +35,7 @@ Pon los tres módulos en la protoboard B, o déjalos fuera con cables (los VL53L
 | SDA | 4,7k → +3V3 |
 | SCL | 4,7k → +3V3 |
 
-Solo una pareja de resistencias de 4,7k para todo el bus.
+Solo una pareja de resistencias de 4,7k para todo el bus. Si tus VL53L0X son GY-530, ya traen sus propias pull-up: en el prototipo funcionó sin las de 4,7k.
 
 | Módulo | VIN / VCC | GND | SDA | SCL | Otro |
 | --- | --- | --- | --- | --- | --- |
@@ -50,6 +50,7 @@ Para los VL53L0X que van en la torre usa cables de no más de 30 cm, y trenza SD
 ## 3. Primera prueba en la mesa
 
 > **Prueba mínima (opcional):** para probar un solo VL53L0X de presencia, sin RFID ni RTC, carga antes **`env:prueba_presencia`** ([firmware/src/prueba_presencia/main.cpp](../../firmware/src/prueba_presencia/main.cpp)). Solo necesita VIN, GND, SDA, SCL y XSHUT → GPIO18. Le pone la dirección 0x30, muestra la distancia cada 0,2 s y avisa cuando algo se acerca. Comandos: `p` (referencia), `v` (distancia on/off), `s` (escanear I2C).
+> Con los dos sensores conectados (XSHUT de presencia → GPIO18, XSHUT de nivel → GPIO19), **`env:prueba_dos_tof`** ([firmware/src/prueba_dos_tof/main.cpp](../../firmware/src/prueba_dos_tof/main.cpp)) los enciende de uno en uno, deja presencia en 0x30 y nivel en 0x29, y muestra las dos distancias.
 
 1. Carga **`env:fase5`** (código en [firmware/src/fase5/main.cpp](../../firmware/src/fase5/main.cpp)) con los dos sensores sobre la mesa mirando al techo.
 2. Al arrancar debe salir:
