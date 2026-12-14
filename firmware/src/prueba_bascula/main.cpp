@@ -25,10 +25,16 @@ float factor = 420.0f;   // cuentas por gramo; valor provisional hasta calibrar
 bool verCrudo = true;
 String linea;
 
+// Con el HX711 sin alimentar o DT suelto, las lecturas salen -1 (o 0): no son una tara válida.
+bool offsetValido(long o) { return o != -1 && o != 0; }
+
 void tara() {
+  if (!hx.wait_ready_timeout(1000)) { Serial.println("No se hizo la tara: el HX711 no responde."); return; }
   Serial.println("Tara... no toques la celda.");
-  hx.tare(20);
-  prefs.putLong("offset", hx.get_offset());
+  long o = hx.read_average(20);
+  if (!offsetValido(o)) { Serial.printf("No se hizo la tara: lectura %ld no válida. Revisa VCC, GND, DT y SCK.\n", o); return; }
+  hx.set_offset(o);
+  prefs.putLong("offset", o);
   Serial.printf("Tara hecha (offset %ld).\n", hx.get_offset());
 }
 
@@ -66,13 +72,19 @@ void setup() {
   Serial.println("== Prueba de la celda de carga (HX711) ==");
   prefs.begin("bascula", false);
   hx.begin(PIN_HX_DT, PIN_HX_SCK);
-  if (!hx.wait_ready_timeout(1000)) {
+  bool listo = hx.wait_ready_timeout(1000);
+  if (!listo) {
     Serial.printf("ERROR: el HX711 no responde. Revisa VCC, GND, DT (GPIO%d) y SCK (GPIO%d).\n", PIN_HX_DT, PIN_HX_SCK);
   }
   factor = prefs.getFloat("factor", factor);
   hx.set_scale(factor);
-  if (prefs.isKey("offset")) hx.set_offset(prefs.getLong("offset"));
-  else tara();
+  long guardado = prefs.isKey("offset") ? prefs.getLong("offset") : 0;
+  if (offsetValido(guardado)) hx.set_offset(guardado);
+  else {
+    if (prefs.isKey("offset")) { prefs.remove("offset"); Serial.println("La tara guardada no era válida; se descarta."); }
+    if (listo) tara();
+    else Serial.println("Sin tara: cuando el HX711 responda, escribe t.");
+  }
   Serial.printf("Factor: %.3f cuentas/g %s\n", factor, prefs.isKey("factor") ? "(guardado)" : "(provisional, sin calibrar)");
   Serial.println("Comandos: t = tara | c <gramos> = calibrar | r = cuentas crudas | b = borrar calibración");
 }
@@ -92,6 +104,7 @@ void loop() {
       return;
     }
     long crudo = hx.read_average(5);
+    if (crudo == -1) { Serial.println("HX711 lee -1: ¿sin alimentación o DT suelto?"); return; }
     float g = (crudo - hx.get_offset()) / factor;
     if (verCrudo) Serial.printf("Peso: %8.1f g    crudo: %9ld   neto: %8ld\n", g, crudo, crudo - hx.get_offset());
     else Serial.printf("Peso: %8.1f g\n", g);
