@@ -19,7 +19,7 @@ constexpr int PIN_LID_IN4 = 15;
 constexpr int PIN_HX_DT  = 32;
 constexpr int PIN_HX_SCK = 33;
 
-// Bus I2C: 2 x VL53L0X + DS3231
+// Bus I2C: 2 x VL53L0X + reloj DS1307 (o DS3231)
 constexpr int PIN_SDA    = 21;
 constexpr int PIN_SCL    = 22;
 constexpr int PIN_XSHUT1 = 18;  // VL53L0X de presencia (torre)
