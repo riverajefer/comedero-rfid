@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src blob:; style-src 'unsafe-inline'; connect-src wss://*.emqxsl.com:8084; base-uri 'none'; form-action 'none'">
+<title>Comedero</title>
+<style>
+*{box-sizing:border-box}
+body{font:17px/1.45 system-ui,sans-serif;margin:0;background:#f3f5f1;color:#1d2a22}
+main{max-width:460px;margin:auto;padding:20px 16px 40px}
+h1{font-size:26px;margin:0 0 12px}
+h2{font-size:18px;margin:0 0 12px}
+section{background:#fff;border:1px solid #d8ded5;border-radius:12px;padding:16px;margin-bottom:14px}
+.dato{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+.fila{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+input{font:inherit;padding:9px 10px;min-height:44px;border:1px solid #8b988e;border-radius:8px;background:#fff;color:inherit}
+input[type=number]{width:110px}
+input[type=text],input[type=password]{width:100%;margin-top:4px}
+.campo{display:block;margin-bottom:12px}
+.marca{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.marca input{min-height:0;width:22px;height:22px}
+.barra{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.barra h1{margin:0}
+.barra button{min-height:40px;padding:6px 12px;font-weight:400}
+input[type=time]{flex:1;min-width:0}
+button{font:inherit;font-weight:600;min-height:46px;padding:9px 16px;border-radius:8px;border:1px solid #23633f;background:#fff;color:#23633f;cursor:pointer}
+button.principal{background:#23633f;color:#fff}
+button.ancho{width:100%}
+button.quitar{border-color:#8b988e;color:#8a2c1c;font-weight:400}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #e0a021;outline-offset:2px}
+.nota{color:#54625a;font-size:15px;margin:0 0 12px}
+.alerta{background:#fdecd2;border:1px solid #d08a1c;border-radius:8px;padding:10px 12px;margin:10px 0 0}
+#aviso,#avisoEntrada{min-height:26px;margin:10px 0 0;font-weight:600}
+#aviso.mal,#avisoEntrada.mal{color:#a32914}
+#avisoDispensar{margin:10px 0 0;font-weight:600}
+[hidden]{display:none!important}
+</style></head><body><main>
+<noscript>Esta página necesita JavaScript.</noscript>
+<form id="entrada" hidden>
+<h1>Comedero</h1>
+<section>
+<h2>Conectar</h2>
+<p class="nota">Los datos del servicio en la nube, con el usuario del celular (no el de la placa).</p>
+<label class="campo">Servidor<input type="text" id="servidor" placeholder="x1234567.ala.us-east-1.emqxsl.com" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+<label class="campo">Usuario<input type="text" id="usuario" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+<label class="campo">Clave<input type="password" id="clave" autocomplete="current-password" required></label>
+<label class="marca"><input type="checkbox" id="recordar" checked>Recordar en este dispositivo</label>
+<button class="principal ancho" id="entrar">Entrar</button>
+<p id="avisoEntrada" role="status"></p>
+</section>
+</form>
+<div id="panel" hidden>
+<div class="barra"><h1>Comedero</h1><button type="button" id="salir">Salir</button></div>
+<section>
+<div class="dato"><span>Comedero</span><b id="conexion" role="status">…</b></div>
+<div class="dato"><span>Informó a las</span><b id="hora">…</b></div>
+<div class="dato"><span>Próxima ración</span><b id="proxima">…</b></div>
+<div class="dato"><span>Última ración</span><b id="ultima">…</b></div>
+<p class="alerta" id="alerta" hidden></p>
+</section>
+<form id="f">
+<section>
+<h2>Ración</h2>
+<label class="fila">Vueltas adelante<input type="number" id="adelante" min="0" max="3" step="0.05" required></label>
+<label class="fila">Vueltas atrás<input type="number" id="atras" min="0" max="3" step="0.05" required></label>
+<label class="fila">Velocidad (rpm)<input type="number" id="rpm" min="5" max="30" step="1" required></label>
+</section>
+<section>
+<h2>Horas de cada día</h2>
+<p class="nota" id="vacio" hidden>Sin horas, el comedero no dispensa solo.</p>
+<div id="horas"></div>
+<button type="button" class="ancho" id="agregar">Agregar una hora</button>
+</section>
+<button class="principal ancho" id="guardar" disabled>Guardar cambios</button>
+<p id="aviso" role="status"></p>
+</form>
+<section>
+<h2>Probar</h2>
+<p class="nota">Sirve una ración ahora mismo, con los valores que estén guardados.</p>
+<button type="button" class="ancho" id="dispensar" disabled>Dispensar ahora</button>
+<p id="avisoDispensar" role="status"></p>
+</section>
+</div>
+</main>
+<script src="mqtt.min.js"></script>
+<script src="app.js"></script>
+</body></html>

@@ -19,6 +19,10 @@ pio run -e fase1 -t upload    # compilar y cargar
 pio device monitor            # consola serie a 115200
 ```
 
+## Sketch del prototipo (IDE de Arduino)
+
+`arduino/dispensador_web/dispensador_web.ino` es el dispensador con horario y página web, en un solo archivo. Se maneja en casa y también [desde fuera](../docs/acceso-remoto.md).
+
 ## Estructura
 
 - `include/pines.h`: mapa de pines (el mismo de `docs/hardware/pines.md`).
