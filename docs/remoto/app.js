@@ -1,6 +1,11 @@
 // Página remota del comedero. Habla con la placa a través de un servidor MQTT, siempre cifrado (wss).
 // Aquí no hay ninguna clave: cada quien escribe la suya y se guarda solo en su navegador.
 'use strict';
+// Servidor y usuario fijos, para entrar solo con la clave. Con '' la página los pregunta.
+// Este archivo es público: NUNCA pongas aquí la clave.
+const SERVIDOR = '';
+const USUARIO = 'celular';
+
 const $ = id => document.getElementById(id);
 const MAX = 12, GUARDADO = 'comedero-nube';
 const ESPERA_RECIBIDA = 25000, ESPERA_LISTA = 100000;   // la ración más larga posible gira unos 75 s
@@ -157,6 +162,10 @@ const conectar = (d, recordar) => {
   });
 };
 
+const poner = (id, fijo, guardado) => {
+  $(id).value = fijo || guardado || $(id).value;
+  $(id).parentElement.hidden = !!fijo;
+};
 $('entrada').onsubmit = ev => {
   ev.preventDefault();
   const d = { servidor: limpiarServidor($('servidor').value), usuario: $('usuario').value.trim(), clave: $('clave').value };
@@ -171,7 +180,9 @@ $('salir').onclick = () => {
 
 let guardado = null;
 try { guardado = JSON.parse(localStorage.getItem(GUARDADO)); } catch {}
+poner('servidor', SERVIDOR, guardado && guardado.servidor);
+poner('usuario', USUARIO, guardado && guardado.usuario);
 if (guardado) {
-  $('servidor').value = guardado.servidor; $('usuario').value = guardado.usuario;
-  mostrar(true); pintarConexion(); conectar(guardado, false);
+  mostrar(true); pintarConexion();
+  conectar({ servidor: $('servidor').value, usuario: $('usuario').value, clave: guardado.clave }, true);
 } else mostrar(false);
