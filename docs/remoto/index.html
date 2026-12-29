@@ -26,6 +26,7 @@ input[type=time]{flex:1;min-width:0}
 button{font:inherit;font-weight:600;min-height:46px;padding:9px 16px;border-radius:8px;border:1px solid #23633f;background:#fff;color:#23633f;cursor:pointer}
 button.principal{background:#23633f;color:#fff}
 button.ancho{width:100%}
+button.enlace{border:0;background:none;width:100%;font-weight:400;font-size:15px;text-decoration:underline;margin-top:6px}
 button.quitar{border-color:#8b988e;color:#8a2c1c;font-weight:400}
 button:disabled{opacity:.55;cursor:default}
 :focus-visible{outline:3px solid #e0a021;outline-offset:2px}
@@ -46,6 +47,7 @@ button:disabled{opacity:.55;cursor:default}
 <label class="campo">Clave<input type="password" id="clave" autocomplete="current-password" required></label>
 <label class="marca"><input type="checkbox" id="recordar" checked>Recordar en este dispositivo</label>
 <button class="principal ancho" id="entrar">Entrar</button>
+<button type="button" class="enlace" id="otro">Usar otro servidor o usuario</button>
 <p id="avisoEntrada" role="status"></p>
 </section>
 </form>

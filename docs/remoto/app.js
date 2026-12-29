@@ -3,7 +3,7 @@
 'use strict';
 // Servidor y usuario fijos, para entrar solo con la clave. Con '' la página los pregunta.
 // Este archivo es público: NUNCA pongas aquí la clave.
-const SERVIDOR = '';
+const SERVIDOR = 'b691f621.aka.us-east-1.emqxsl.com';
 const USUARIO = 'celular';
 
 const $ = id => document.getElementById(id);
@@ -163,8 +163,12 @@ const conectar = (d, recordar) => {
 };
 
 const poner = (id, fijo, guardado) => {
-  $(id).value = fijo || guardado || $(id).value;
+  $(id).value = guardado || fijo;
   $(id).parentElement.hidden = !!fijo;
+};
+$('otro').onclick = () => {
+  $('servidor').parentElement.hidden = $('usuario').parentElement.hidden = false;
+  $('otro').hidden = true; $('usuario').focus();
 };
 $('entrada').onsubmit = ev => {
   ev.preventDefault();
@@ -182,6 +186,7 @@ let guardado = null;
 try { guardado = JSON.parse(localStorage.getItem(GUARDADO)); } catch {}
 poner('servidor', SERVIDOR, guardado && guardado.servidor);
 poner('usuario', USUARIO, guardado && guardado.usuario);
+$('otro').hidden = !SERVIDOR && !USUARIO;
 if (guardado) {
   mostrar(true); pintarConexion();
   conectar({ servidor: $('servidor').value, usuario: $('usuario').value, clave: guardado.clave }, true);
