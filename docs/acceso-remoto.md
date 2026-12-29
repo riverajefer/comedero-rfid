@@ -34,7 +34,7 @@ No subas al repositorio el archivo con tus claves: es público.
 
 En GitHub, **Settings > Pages**: *Deploy from a branch*, rama `main`, carpeta `/docs`. En un par de minutos queda en la dirección de arriba. La página es pública, pero no lleva ninguna clave: sin usuario y clave no muestra ni hace nada.
 
-Ábrela en el celular con los datos móviles, escribe el servidor, el usuario `celular` y su clave. Se recuerdan en ese navegador hasta pulsar **Salir**.
+Ábrela en el celular con los datos móviles, escribe la clave del usuario `celular`. Se recuerda en ese navegador hasta pulsar **Salir**. El servidor y el usuario están fijos al comienzo de `docs/remoto/app.js`; la clave nunca va ahí, porque el archivo es público.
 
 ## Si algo falla
 
